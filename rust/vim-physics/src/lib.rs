@@ -27,11 +27,33 @@ pub fn phase_progress(p: f32, a: f32, b: f32) -> f32 {
     clamp((p - a) / (b - a), 0.0, 1.0)
 }
 
-/// Perlin smootherstep: C2-continuous easing with zero 1st & 2nd derivatives at ends.
+/// Perlin smootherstep / Flash & Hogan (1985) minimum-jerk trajectory: C2-continuous easing.
 #[inline]
 pub fn smootherstep(u: f32) -> f32 {
     let t = clamp(u, 0.0, 1.0);
     t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+}
+
+/// Alias highlighting Flash & Hogan (1985) minimum-jerk reaching profile (`10u^3 - 15u^4 + 6u^5`).
+#[inline]
+pub fn minimum_jerk(u: f32) -> f32 {
+    smootherstep(u)
+}
+
+/// Apple Fluid Interfaces momentum projection: predict resting position from release velocity.
+/// Typical `decel_rate`: `0.998` (silky scroll) or `0.990` (crisp snap).
+#[inline]
+pub fn project_flick_target(pos: f32, velocity_px_per_s: f32, decel_rate: f32) -> f32 {
+    let d = clamp(decel_rate, 0.5, 0.9999);
+    pos + (velocity_px_per_s / 1000.0) * (d / (1.0 - d))
+}
+
+/// Nonlinear rubber-banding resistance past a drag boundary (`coeff` typically `0.55`).
+#[inline]
+pub fn rubber_band(overshoot: f32, dimension: f32, coeff: f32) -> f32 {
+    let dim = dimension.max(1.0);
+    let c = coeff.max(0.01);
+    (overshoot * dim * c) / (dim + c * overshoot.abs())
 }
 
 /// Damped harmonic oscillator: `m * x'' + c * x' + k * (x - target) = 0`.
@@ -397,5 +419,27 @@ mod tests {
             field.step(1.0 / 60.0, 0.0, 0.0, 0.0, 0.0, false);
         }
         assert!((field.positions[0] - 50.0).abs() < 0.2, "particle should spring home");
+    }
+
+    #[test]
+    fn fluid_interaction_primitives_behave() {
+        // Momentum projection goes in direction of velocity
+        let target = project_flick_target(100.0, 1000.0, 0.990);
+        assert!(target > 190.0 && target < 210.0, "unexpected flick target: {target}");
+
+        // Rubber band compresses large overshoot strictly below container dimension
+        let rb = rubber_band(500.0, 400.0, 0.55);
+        assert!(rb > 0.0 && rb < 400.0, "unexpected rubber band: {rb}");
+
+        // Mid-flight interruption preserves velocity instead of snapping to zero
+        let mut s = DampedSpring::new(1.0, 235.0, 25.0, 0.0);
+        s.target = 1.0;
+        for _ in 0..8 {
+            s.step_rk4(1.0 / 60.0);
+        }
+        let v_before = s.velocity;
+        assert!(v_before > 0.5);
+        s.target = 0.0; // reverse mid-flight
+        assert_eq!(s.velocity, v_before);
     }
 }

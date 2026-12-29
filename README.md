@@ -157,16 +157,19 @@ Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_
 ```bash
 pip install -r tools/requirements.txt
 
-# 1. Extract kymographs, motion heat, peak flow, edges, contact sheet & trajectory
+# 1. Extract kymographs, motion heat, peak flow (speed/div/curl/coherence), edges, contact sheet & trajectory
 python tools/analyze_motion.py reference.mp4 -o out/ref --slice-x 0.5 --slice-y 0.5
 
 # 2. Recover exact spring (k, c, ζ, ω_n, PO%, T_s) & CSS cubic-bezier(...)
 python tools/fit_motion.py out/ref/trajectory.csv --col cy
 
-# Or run the built-in synthetic spring recovery demo:
+# 3. Check velocity, acceleration, jerk & Minimum-Jerk smoothness
+python tools/kinematics_check.py out/ref/trajectory.csv --col cy
+# Or run built-in demos:
 python tools/fit_motion.py --demo
+python tools/kinematics_check.py --demo
 
-# 3. Quantitatively diff & inspect reference vs. build (Split Wipe / Onion Skin / Heatmap)
+# 4. Quantitatively diff & inspect reference vs. build (Split Wipe / Onion Skin / Heatmap)
 python tools/diff_viewer.py ref_frame.png build_frame.png -o out/diff
 ```
 
@@ -218,13 +221,15 @@ visual-intelligence-motion/
 ├── research/
 │   ├── RESEARCH_PAPERS.md             # Vision science, SOTA models, metrics, repos
 │   ├── PHYSICS_AND_MATH.md            # ODEs, RK4, Bezier, fold, GGX, shadows, homography
+│   ├── INTERACTION_AND_FLUID.md       # Jerk, div/curl fields, flick projection, rubber-band
 │   └── RENDERING_STACK.md             # Three.js GLSL, GSAP, Motion, WebGPU, Rust/WASM
 ├── templates/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
 ├── tools/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
-│   ├── analyze_motion.py              # Kymographs, heat, flow, edges, centroid CSV
+│   ├── analyze_motion.py              # Kymographs, heat, flow/div/curl, edges, CSV
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
+│   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
 │   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
 └── rust/vim-physics/
     ├── Cargo.toml                     # Zero-dep core + optional `wasm` feature

@@ -152,17 +152,68 @@ def save_contact_sheet(frames: list[np.ndarray], eff_fps: float, out_path: Path,
     sheet.save(out_path)
 
 
-def save_flow_preview(prev_bgr: np.ndarray, curr_bgr: np.ndarray, out_path: Path) -> None:
+def save_flow_preview(prev_bgr: np.ndarray, curr_bgr: np.ndarray, out_dir: Path) -> dict:
+    """Compute Farneback dense flow and derive physical field invariants (speed, div, curl, coherence)."""
     g0 = cv2.cvtColor(prev_bgr, cv2.COLOR_BGR2GRAY)
     g1 = cv2.cvtColor(curr_bgr, cv2.COLOR_BGR2GRAY)
     flow = cv2.calcOpticalFlowFarneback(g0, g1, None, 0.5, 3, 15, 3, 5, 1.2, 0)
-    mag, ang = cv2.cartToPolar(flow[..., 0], flow[..., 1])
+    u, v = flow[..., 0], flow[..., 1]
+    mag, ang = cv2.cartToPolar(u, v)
+
     hsv = np.zeros((*g0.shape, 3), dtype=np.uint8)
     hsv[..., 0] = (ang * 180 / np.pi / 2).astype(np.uint8)
     hsv[..., 1] = 255
     norm_mag = np.clip(mag / max(float(np.percentile(mag, 99)), 1e-3), 0.0, 1.0)
     hsv[..., 2] = (norm_mag * 255).astype(np.uint8)
-    cv2.imwrite(str(out_path), cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR))
+    cv2.imwrite(str(out_dir / "flow_peak.png"), cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR))
+
+    # Spatial derivatives -> divergence (expansion/zoom/pop) & curl/vorticity (spin/swirl/fan)
+    du_dx = cv2.Sobel(u, cv2.CV_32F, 1, 0, ksize=3) / 8.0
+    du_dy = cv2.Sobel(u, cv2.CV_32F, 0, 1, ksize=3) / 8.0
+    dv_dx = cv2.Sobel(v, cv2.CV_32F, 1, 0, ksize=3) / 8.0
+    dv_dy = cv2.Sobel(v, cv2.CV_32F, 0, 1, ksize=3) / 8.0
+
+    div = du_dx + dv_dy
+    curl = dv_dx - du_dy
+
+    def save_signed_map(field: np.ndarray, filename: str) -> None:
+        scale = max(float(np.percentile(np.abs(field), 99)), 1e-3)
+        norm = np.clip((field / scale) * 0.5 + 0.5, 0.0, 1.0)
+        vis = cv2.applyColorMap((norm * 255).astype(np.uint8), cv2.COLORMAP_TWILIGHT_SHIFTED)
+        cv2.imwrite(str(out_dir / filename), vis)
+
+    save_signed_map(div, "flow_divergence.png")
+    save_signed_map(curl, "flow_curl.png")
+
+    # Speed-weighted direction coherence [0..1] (1 = rigid translation, low = scatter/swirl)
+    active = mag > max(float(np.percentile(mag, 85)), 0.25)
+    if np.any(active):
+        wx = float(np.sum(u[active]))
+        wy = float(np.sum(v[active]))
+        wsum = float(np.sum(mag[active]))
+        coherence = float(np.hypot(wx, wy) / max(wsum, 1e-6))
+    else:
+        coherence = 0.0
+
+    mean_div = float(np.mean(np.abs(div)))
+    mean_curl = float(np.mean(np.abs(curl)))
+    if coherence > 0.78:
+        hint = "rigid_translation"
+    elif mean_div > mean_curl * 1.35 and mean_div > 0.02:
+        hint = "radial_expand_zoom_or_pop"
+    elif mean_curl > mean_div * 1.35 and mean_curl > 0.02:
+        hint = "rotational_swirl_or_tilt"
+    else:
+        hint = "mixed_or_fluid_field"
+
+    return {
+        "mean_speed_px_frame": round(float(np.mean(mag)), 4),
+        "max_speed_px_frame": round(float(np.max(mag)), 4),
+        "mean_abs_divergence": round(mean_div, 5),
+        "mean_abs_curl": round(mean_curl, 5),
+        "direction_coherence": round(coherence, 4),
+        "motion_type_hint": hint,
+    }
 
 
 def save_edges(frame_bgr: np.ndarray, out_path: Path) -> None:
@@ -265,10 +316,13 @@ def main() -> None:
     heat_color = cv2.applyColorMap((heat_norm * 255).astype(np.uint8), cv2.COLORMAP_INFERNO)
     cv2.imwrite(str(out_dir / "motion_heat.png"), heat_color)
 
-    # Save kymographs, optical flow, edges, contact sheet
+    # Save kymographs, optical flow field physics, edges, contact sheet
     save_kymographs(frames, out_dir, args.slice_x, args.slice_y)
-    if peak_idx >= 1:
-        save_flow_preview(frames[peak_idx - 1], frames[peak_idx], out_dir / "flow_peak.png")
+    flow_stats = (
+        save_flow_preview(frames[peak_idx - 1], frames[peak_idx], out_dir)
+        if peak_idx >= 1
+        else {}
+    )
     save_edges(frames[0], out_dir / "edges_start.png")
     save_edges(frames[peak_idx], out_dir / "edges_peak.png")
     save_edges(frames[-1], out_dir / "edges_end.png")
@@ -282,6 +336,7 @@ def main() -> None:
         "peak_motion_s": round(peak_idx / eff_fps, 4),
         "peak_energy": round(float(np.max(energies_arr)), 5) if energies_arr.size else 0.0,
         "mean_energy": round(float(np.mean(energies_arr)), 5) if energies_arr.size else 0.0,
+        "flow_field": flow_stats,
         "phases": phases,
         "trajectory": traj_info,
         "outputs": [
@@ -290,6 +345,8 @@ def main() -> None:
             "kymograph_yt.png",
             "kymograph_xt.png",
             "flow_peak.png",
+            "flow_divergence.png",
+            "flow_curl.png",
             "edges_start.png",
             "edges_peak.png",
             "edges_end.png",

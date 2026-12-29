@@ -14,6 +14,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [LESSONS.md](LESSONS.md) — dated post-mortems & hard rules (NEVER repeat a logged mistake)
 - [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) — vision science, point tracking, segmentation, IID, perceptual metrics
 - [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
+- [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
 - [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
 
@@ -29,14 +30,15 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - Inspect:
   1. `kymograph_yt.png` / `kymograph_xt.png` — read easing, overshoot, stagger, and lip growth directly from pixel curves.
   2. `motion_energy.csv` & `telemetry.json` — separate holds, camera zoom, primary motion, secondary motion, and settle.
-  3. `contact_sheet.png`, `motion_heat.png`, `flow_peak.png`, and `edges_*.png` — verify anchors, notch/badge geometry, and z-order.
+  3. `contact_sheet.png`, `motion_heat.png`, `flow_peak.png`, `flow_divergence.png`, `flow_curl.png`, and `edges_*.png` — verify anchors, flow type (`rigid_translation` / `radial_expand_zoom_or_pop` / `rotational_swirl_or_tilt` / `mixed_or_fluid_field`), notch/badge geometry, and z-order.
 - When GPU/HF tools are available: use **`CoTracker3` / `AllTracker`** for long-range trajectories (center vs. corner lag on flips!), **`SAM 2/3` + background homography** to separate camera motion from UI motion, **`SEA-RAFT`** for dense particle/fluid flow, and **`RGB↔X` / `Marigold IID`** for albedo vs. glare/shadow residuals.
 - Avoid blind VFI (`RIFE`/`GIMM-VFI`) over crisp UI text — it ghosts typography.
 
-### 2. Fit Physics & Write the Dense Motion Spec
-- Fit actual trajectories instead of guessing:
+### 2. Fit Physics, Check Jerk & Write the Dense Motion Spec
+- Fit actual trajectories and check smoothness/jerk instead of guessing:
   ```bash
   python tools/fit_motion.py <out_dir>/trajectory.csv --col cy
+  python tools/kinematics_check.py <out_dir>/trajectory.csv --col cy
   ```
 - Fill [templates/motion_spec.template.md](templates/motion_spec.template.md) before coding.
 - Separate phases strictly (e.g., `roll → odometer → rows`). Never overlap chrome swaps with primary motion unless frames prove it.
@@ -64,6 +66,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
   python tools/diff_viewer.py <ref_crop.png> <build_shot.png> -o <diff_out>
   ```
 - Score against [BENCHMARK.md](BENCHMARK.md) (`SSIM`, `Edge Error`, optional `FLIP`/`DISTS`, timing error ms, overshoot %).
+- Run the **5 live interactive gesture tests** from [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md): mid-flight grab (velocity preserved), rapid toggle reversal, slow drag vs. fast flick (momentum projection), boundary rubber-band overshoot, and particle swipe/settle.
 - Get **Daksh feel score (1–10)** before calling any motion complete.
 
 ### 6. Learn & Update the Repo

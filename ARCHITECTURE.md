@@ -12,8 +12,11 @@
    - Primal-sketch edges (Canny/Sobel), invariant anchors, zoom crops (notch, lip, badges, corners)
    - Intrinsic decomposition (**`RGB↔X` / `Marigold IID`**): albedo vs. normals vs. glare/shading/shadows
    - Phase table tied to a single reversible progress scalar $p \in [0, 1]$
-3. **Physics & Math** ([research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md), `tools/fit_motion.py`, `rust/vim-physics/`)
+3. **Physics, Fields & Interaction Laws** ([research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md), [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md), `tools/fit_motion.py`, `tools/kinematics_check.py`, `rust/vim-physics/`)
    - Damped harmonic oscillator ($\omega_n, \zeta$, overshoot %, 2% settle time), RK4 & symplectic Euler, cubic-bezier Newton-Raphson fit
+   - Velocity, acceleration, jerk, dimensionless jerk smoothness & Flash–Hogan minimum-jerk baseline
+   - Flow-field physics: divergence ($\nabla\cdot\mathbf{u}$), curl/vorticity ($\nabla\times\mathbf{u}$), direction coherence & motion-type hints
+   - Fluid interaction laws: mid-flight velocity inheritance, momentum projection (flick-to-rest), nonlinear rubber-banding, coupled follow-through
    - Cylindrical/conical fold geometry + analytic surface normals
    - Angle-driven GGX specular glare, Schlick Fresnel, raking diffuse, lift/overlap dynamic shadows
    - Isometric ground-plane projection, weak-spring particle repulsion, sorted-axis morph pairing
