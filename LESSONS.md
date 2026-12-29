@@ -13,3 +13,6 @@ Research: Flow4Agent optical-flow prior; RAFT/SeaRAFT; animation-video-to-code (
 Human brain constructs continuous motion from discontinuous frames (apparent motion, hMT+/V5, V1 filling-in). Hoffman Visual Intelligence: vision active construction, rules for form/depth/motion. AI gap: motion+shape+spatial not integrated like humans; optical flow hybrid helps partially. Minor discrepancies matter: visualization first, zoom crops, diff.
 Motion energy Adelson-Bergen x-y-t; event cameras per-pixel change; predictive coding Rao-Ballard prediction error only. Apply: heat/flow/event diff + predict next frame residual.
 Ideas: Gibson optic flow invariants/tau; Helmholtz unconscious inference; Marr primal sketch edges; Friston free-energy surprise; Shannon compression residual; Fourier spatiotemporal frequency; Gestalt common fate; spring-mass physics feel.
+
+## Roadmap
+Deep net analysis first, implement what works, log mistakes, learn, repeat. Also: dataset of motions, benchmark diff score, spring library, app animation presets, failure taxonomy, human feel rating.
