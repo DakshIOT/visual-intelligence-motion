@@ -1,10 +1,71 @@
 ---
-name: visual_intelligence_motion
-description: Replicate UI motion from reference video using visual intelligence research, motion energy, optical flow, prediction residual, spring physics and screenshot diff.
+name: visual-intelligence-motion
+description: Reverse-engineer and build faithful UI, 3D, particle, and micro-interaction animations from reference videos using vision science, spacetime kymographs, long-range point tracking, spring/bezier physics fitting, material shading (fold/glare/shadow), Three.js/GSAP/Motion/Rust-WASM engineering, and perceptual screenshot diffs. Use when replicating or engineering complex reference motion in apps or websites.
 ---
+
 # Visual Intelligence Motion
-Repo: https://github.com/DakshIOT/visual-intelligence-motion local ~/workspace/visual-intelligence-motion
-Pipeline: dense frames, zoom crops anchor/notch/icons, primal sketch edges, motion-energy heat, optical flow/event diff, prediction residual, invariant anchor, spring fit, single-element card, screenshot diff 320/360/430/570/600 open/closed/mid, Daksh feel test.
-Never claim fluid watching. Update repo README+LESSONS after every talk/research/mistake, push when Daksh says.
-One flow: video, frames, RIFE, RAFT flow, motion tokens, edges, residual, anchor, spring, build, diff, feel, update repo.
-Assets: if reference is photographic, generate own photographic assets fresh (image model, exact text, flat front-on) and animate the images; never illustrated/SVG/CSS substitute for photographic material. Portrait fade = $ medallion overlay crossfade over baked-in portrait.
+
+**Repo:** https://github.com/DakshIOT/visual-intelligence-motion
+
+An agentic perception-to-code system built on one rule: **AI samples frames; humans construct motion.** Minor discrepancies in material, shading, sequencing, or curve shape break feel instantly.
+
+## Mandatory Pre-Read Map
+- [ARCHITECTURE.md](ARCHITECTURE.md) — 6-layer perception → physics → rendering → verification hierarchy
+- [LESSONS.md](LESSONS.md) — dated post-mortems & hard rules (NEVER repeat a logged mistake)
+- [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) — vision science, point tracking, segmentation, IID, perceptual metrics
+- [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
+- [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
+- [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
+
+## End-to-End Execution Protocol
+
+### 1. Perceive & Measure (Never Guess)
+- State frame-sampling limits honestly; **never claim fluid video watching**.
+- Distinguish methods we *apply conceptually* from tools actually *installed & executed*.
+- Run CPU analysis first:
+  ```bash
+  python tools/analyze_motion.py <reference.mp4> -o <out_dir> --slice-x 0.5 --slice-y 0.5
+  ```
+- Inspect:
+  1. `kymograph_yt.png` / `kymograph_xt.png` — read easing, overshoot, stagger, and lip growth directly from pixel curves.
+  2. `motion_energy.csv` & `telemetry.json` — separate holds, camera zoom, primary motion, secondary motion, and settle.
+  3. `contact_sheet.png`, `motion_heat.png`, `flow_peak.png`, and `edges_*.png` — verify anchors, notch/badge geometry, and z-order.
+- When GPU/HF tools are available: use **`CoTracker3` / `AllTracker`** for long-range trajectories (center vs. corner lag on flips!), **`SAM 2/3` + background homography** to separate camera motion from UI motion, **`SEA-RAFT`** for dense particle/fluid flow, and **`RGB↔X` / `Marigold IID`** for albedo vs. glare/shadow residuals.
+- Avoid blind VFI (`RIFE`/`GIMM-VFI`) over crisp UI text — it ghosts typography.
+
+### 2. Fit Physics & Write the Dense Motion Spec
+- Fit actual trajectories instead of guessing:
+  ```bash
+  python tools/fit_motion.py <out_dir>/trajectory.csv --col cy
+  ```
+- Fill [templates/motion_spec.template.md](templates/motion_spec.template.md) before coding.
+- Separate phases strictly (e.g., `roll → odometer → rows`). Never overlap chrome swaps with primary motion unless frames prove it.
+
+### 3. Build Assets & Micro-Material Layer
+- **Photographic rule:** If the reference is photographic, generate own photographic assets fresh (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
+- **Remove animated parts from backgrounds:** bladeless turbines, truckless depots, empty lawns, no baked numbers. Code owns *everything* that moves.
+- **Verify every generated image visually** (exact text/numerals/orientation) before wiring in.
+- **Micro-layer triad:** Any physical flip/lift/card MUST model **(a) fold/bend geometry**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**. If any one is static, feel breaks.
+- **Material particles rule:** Values embedded in grass/sand/snow must be rendered as particles of that material with weak spring-home + pointer dispersal + velocity fling, never flat text overlays.
+
+### 4. Engineer with the Right Renderer
+- Pick renderer by motion physics (see [research/RENDERING_STACK.md](research/RENDERING_STACK.md)):
+  - **Three.js + GLSL**: curved paper fold with analytic normals & GGX glare; GPU `Points` particles.
+  - **GSAP**: single deterministic master timeline with `window.__motion.seek(t)` for diffing & `timeScale(0.25)` for feel checks.
+  - **Motion / Framer**: single spring progress `p` mapped across phase segments (exact reverse order for free; UI labels follow actual `p`, not target).
+  - **Rust / WASM (`rust/vim-physics`)**: 15k+ interactive particles, RK4/springs, zero-GC 120Hz loops.
+  - **Canvas2D / `ply2d` / CSS**: crisp light overlays, 2.5D sprite stacks, simple transforms.
+- Always include graceful fallbacks (manual RAF clock if GSAP CDN fails; Canvas2D if WebGL fails).
+
+### 5. Verify Quantitatively & Visually
+- Capture screenshots at widths **`320 / 360 / 430 / 570 / 600`** across **open / mid / peak / settled** states.
+- Run diff & inspect split/onion-skin/heatmap viewer:
+  ```bash
+  python tools/diff_viewer.py <ref_crop.png> <build_shot.png> -o <diff_out>
+  ```
+- Score against [BENCHMARK.md](BENCHMARK.md) (`SSIM`, `Edge Error`, optional `FLIP`/`DISTS`, timing error ms, overshoot %).
+- Get **Daksh feel score (1–10)** before calling any motion complete.
+
+### 6. Learn & Update the Repo
+- Log every mistake, measurement correction, new rule, and feel score in [LESSONS.md](LESSONS.md), [DATA.md](DATA.md), and [PRESETS.md](PRESETS.md).
+- Commit and push when Daksh asks.

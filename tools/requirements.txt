@@ -1,0 +1,11 @@
+# Core Phase-1 CPU dependencies (zero GPU required)
+numpy>=1.24
+scipy>=1.10
+opencv-python>=4.8
+pillow>=10.0
+
+# Optional Phase-2 / Phase-3 upgrades (install separately when needed):
+# flip-evaluator          # NVIDIA FLIP perceptual error metric & heatmap
+# pyiqa                   # DISTS / LPIPS perceptual similarity metrics
+# playwright              # Automated screenshot capture across widths & timestamps
+# torch torchvision       # Required for CoTracker3 / AllTracker / SEA-RAFT / SAM 2 / Marigold IID

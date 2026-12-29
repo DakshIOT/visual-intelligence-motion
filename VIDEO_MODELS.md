@@ -1,13 +1,30 @@
 # Video Models
-Goal: see motion/animation, implement in site/app.
-Video models: 3D VAE compresses clip space+time latent, spacetime patch tokens, diffusion transformer denoises all frames jointly, spatial+temporal attention tracks identity/trajectory/momentum, text/image conditioning. Motion learned statistically, no rig/keyframes/physics engine. Flicker/drift = temporal coherence failure.
-Lesson: joint space-time tokens + temporal attention. Our skill inverse: video -> tokens/flow/geometry/physics -> code motion.
 
-Deep analysis local, not pushed yet.
-Training: curated clips + dense recaption, 3D VAE 4x8x8, spacetime tokens 1x2x2, full 3D attention, flow matching straight noise path, joint image+video variable size, staged resolution/duration, expert high-noise layout low-noise detail.
-Implement in ours: joint timeline not frame guesses; spacetime patch grid; temporal attention analogue = track same element across time; dense caption/spec of motion; flow+depth+RGB branches; codec I/P residual sparsity; motion-token fusion; temporal grounding events; coarse-to-fine layout then micro; dataset scaling.
-Repos stars: ComfyUI 153k, Wan2.2 21k, Wan2.1 17.8k, CogVideo 13.4k, Hunyuan 13k, LTX 11.9k.
-HF: SIS-Motion flow fusion, RynnWorld RGB-depth-flow, Mage-VL codec tokens, GAM temporal grounding.
-Open local GPU: Wan2.2 5B 24GB, Hunyuan1.5 14GB offload, CogVideoX 5-10GB, LTX fast/audio, ComfyUI/Wan2GP. Behind: CUDA/PyTorch, quantization FP8/INT8, CPU offload, VAE tiling, LoRA fine-tune.
-WebGPU: good for our motion rendering, flow/edge/glare/shadow compute shaders, small models; not full video DiT training/generation practical in browser yet.
-Integrate: generate reference variants, first/last frame, motion LoRA dataset, WebGPU micro physics renderer, accuracy benchmark.
+Goal: understand how modern video models represent motion and steal their structural ideas for **inverse perception → code motion**.
+
+## How Video DiT Models Represent Motion
+- **3D VAE** compresses clip space + time latent (e.g., `4×8×8`).
+- **Spacetime patch tokens** (e.g., `1×2×2`) represent joint appearance + trajectory.
+- **Diffusion Transformer (DiT)** denoises all frames jointly via **full 3D / spatial+temporal attention**, tracking identity, trajectory, and momentum.
+- **Flow matching** learns a straight noise-to-data transport path.
+- **Coarse-to-fine generation:** high-noise passes set global layout; low-noise passes resolve micro detail.
+- **Failure mode:** flicker/drift = temporal coherence failure. No explicit rig, keyframes, or physics engine.
+
+## What We Invert Into Our Pipeline
+- **Joint timeline, not isolated frame guesses** → kymographs + single master timeline `p`.
+- **Spacetime patch grid** → X-T / Y-T slices + `CoTracker3` / `AllTracker` dense grids.
+- **Temporal attention analogue** → track the *same* element identity across frames with `SAM 2/3` + point tracks.
+- **RGB + depth + flow branches** → combine native RGB, edges, flow, and intrinsic shading (`RGB↔X` / `Marigold IID`).
+- **Coarse-to-fine** → lock layout/anchor/timing first, then micro fold/glare/shadow second.
+- **Residual sparsity** → motion-energy & prediction residual focus effort on phase transitions.
+
+## Ecosystem & Reference Repos (Stars Snapshot)
+- Open video / UI repos: ComfyUI (`153k`), Wan2.2 (`21k`), Wan2.1 (`17.8k`), CogVideo (`13.4k`), Hunyuan (`13k`), LTX (`11.9k`).
+- HF motion models: `SIS-Motion` (flow fusion), `RynnWorld` (RGB-depth-flow), `Mage-VL` (codec tokens), `GAM` (temporal grounding).
+- Local GPU tiers: Wan2.2 5B (`24 GB`), Hunyuan 1.5 (`14 GB` offload), CogVideoX (`5–10 GB`), LTX (fast + audio), ComfyUI / Wan2GP via FP8/INT8 quantization, CPU offload, VAE tiling, LoRA fine-tuning.
+- **WebGPU role:** great for our real-time motion rendering, particle compute shaders, edge/glare/shadow passes, and small vision models — not practical for full video DiT training/generation in-browser yet.
+
+## Future Integration Ideas
+- Generate controlled reference variants & first/last-frame transitions for stress-testing our motion analyzer.
+- Build a motion-LoRA / benchmark dataset pairing synthetic videos with **known ground-truth springs, folds, and shaders**.
+- WebGPU micro-physics renderer mirroring `rust/vim-physics`.

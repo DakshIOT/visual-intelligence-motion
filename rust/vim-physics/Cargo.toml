@@ -1,0 +1,16 @@
+[package]
+name = "vim-physics"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency motion physics core (springs, RK4, cylindrical fold normals, GGX glare, particle fields) for Visual Intelligence Motion. Optional WebAssembly bindings via --features wasm."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+wasm-bindgen = { version = "0.2", optional = true }
