@@ -21,6 +21,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
 - [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
+- [components/README.md](components/README.md) — reusable feel engines (`spring.js`, `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
 - [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
 
 ## End-to-End Execution Protocol
@@ -55,7 +56,8 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - **Micro-layer triad:** Any physical flip/lift/card MUST model **(a) fold/bend geometry**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**. If any one is static, feel breaks.
 - **Material particles rule:** Values embedded in grass/sand/snow must be rendered as particles of that material with weak spring-home + pointer dispersal + velocity fling, never flat text overlays.
 
-### 4. Engineer with the Right Renderer
+### 4. Engineer with Reusable Feel Engines & Right Renderer
+- **Prefer plugging into `components/` over rewriting fragile math:** `spring.js`, `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`.
 - Pick renderer by motion physics (see [research/RENDERING_STACK.md](research/RENDERING_STACK.md)):
   - **Three.js + GLSL**: curved paper fold with analytic normals & GGX glare; GPU `Points` particles.
   - **GSAP**: single deterministic master timeline with `window.__motion.seek(t)` for diffing & `timeScale(0.25)` for feel checks.

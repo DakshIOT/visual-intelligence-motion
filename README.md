@@ -245,6 +245,13 @@ visual-intelligence-motion/
 │   └── RENDERING_STACK.md             # Three.js GLSL, GSAP, Motion, WebGPU, Rust/WASM
 ├── templates/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
+├── components/
+│   ├── README.md                      # Reusable feel-engine library guide
+│   ├── spring.js                      # DampedSpring (RK4), presets, flick, rubber-band
+│   ├── CurvedFoldCard.js              # Three.js fold + analytic normals + GGX + shadow
+│   ├── LiquidNotchSDF.js              # Infinite-res SDF smin notch/lobe shader
+│   ├── MaterialParticles.js           # Ground-plane particles, morph sort, Canvas2D fallback
+│   └── OdometerDigit.js               # Single-step digit roll with fade/blur mask
 ├── tools/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
 │   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md

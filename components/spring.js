@@ -1,0 +1,118 @@
+/**
+ * Visual Intelligence Motion — Core Spring & Fluid Interaction Primitives.
+ * Zero-dependency ES module mirroring `PRESETS.md` and `rust/vim-physics/src/lib.rs`.
+ */
+
+export const PRESETS = Object.freeze({
+  snappy: { stiffness: 500, damping: 32, mass: 1 },
+  smooth: { stiffness: 300, damping: 30, mass: 1 },
+  popover: { stiffness: 235, damping: 25, mass: 1 },
+  gentle: { stiffness: 120, damping: 20, mass: 1 },
+  bouncy: { stiffness: 400, damping: 18, mass: 1 },
+  cardSplit: { stiffness: 55, damping: 13, mass: 1 },
+});
+
+export function clamp(x, lo, hi) {
+  return Math.max(lo, Math.min(hi, x));
+}
+
+/** Map single master progress `p` into normalized [0, 1] phase segment [a, b]. */
+export function phaseProgress(p, a, b) {
+  if (Math.abs(b - a) < 1e-6) return p >= b ? 1 : 0;
+  return clamp((p - a) / (b - a), 0, 1);
+}
+
+/** Perlin smootherstep / Flash & Hogan (1985) minimum-jerk curve: 10u^3 - 15u^4 + 6u^5. */
+export function minimumJerk(u) {
+  const t = clamp(u, 0, 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+/** Apple Fluid Interfaces momentum projection (decelRate: 0.998 scroll, 0.990 snap). */
+export function projectFlickTarget(pos, velocityPxPerS, decelRate = 0.99) {
+  const d = clamp(decelRate, 0.5, 0.9999);
+  return pos + (velocityPxPerS / 1000) * (d / (1 - d));
+}
+
+/** Nonlinear rubber-banding resistance past a drag boundary (coeff typically 0.55). */
+export function rubberBand(overshoot, dimension, coeff = 0.55) {
+  const dim = Math.max(1, dimension);
+  const c = Math.max(0.01, coeff);
+  return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+}
+
+/** Stateful damped harmonic oscillator that preserves live velocity on mid-flight interrupt. */
+export class DampedSpring {
+  constructor({ stiffness = 235, damping = 25, mass = 1, initial = 0 } = {}) {
+    this.mass = Math.max(1e-4, mass);
+    this.stiffness = Math.max(1e-4, stiffness);
+    this.damping = Math.max(0, damping);
+    this.position = initial;
+    this.velocity = 0;
+    this.target = initial;
+  }
+
+  get omegaN() {
+    return Math.sqrt(this.stiffness / this.mass);
+  }
+
+  get zeta() {
+    return this.damping / (2 * Math.sqrt(this.stiffness * this.mass));
+  }
+
+  get overshootPct() {
+    const z = this.zeta;
+    if (z >= 1) return 0;
+    return 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z));
+  }
+
+  get settleTimeMs() {
+    const prod = this.zeta * this.omegaN;
+    return prod < 1e-6 ? Infinity : (4 / prod) * 1000;
+  }
+
+  /** Mid-flight target update — deliberately preserves `this.velocity`. */
+  setTarget(nextTarget) {
+    this.target = nextTarget;
+  }
+
+  /** 4th-order Runge-Kutta step (`dt` in seconds). */
+  step(dt) {
+    const h = Math.min(Math.max(dt, 0), 0.05);
+    const accel = (x, v) =>
+      (-this.stiffness * (x - this.target) - this.damping * v) / this.mass;
+
+    const x0 = this.position;
+    const v0 = this.velocity;
+
+    const k1x = v0;
+    const k1v = accel(x0, v0);
+    const k2x = v0 + 0.5 * h * k1v;
+    const k2v = accel(x0 + 0.5 * h * k1x, k2x);
+    const k3x = v0 + 0.5 * h * k2v;
+    const k3v = accel(x0 + 0.5 * h * k2x, k3x);
+    const k4x = v0 + h * k3v;
+    const k4v = accel(x0 + h * k3x, k4x);
+
+    this.position = x0 + (h / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+    this.velocity = v0 + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+    return this.position;
+  }
+
+  isSettled(eps = 1e-3) {
+    return Math.abs(this.position - this.target) < eps && Math.abs(this.velocity) < eps;
+  }
+}
+
+/** Lift-driven dynamic contact shadow params (light from upper-left). */
+export function computeContactShadow(lift, { baseBlur = 24, baseAlpha = 0.34, drift = 18 } = {}) {
+  const l = clamp(lift, 0, 1);
+  return {
+    offsetX: l * drift,
+    offsetY: l * drift * 1.15,
+    scaleX: 1 - 0.17 * l,
+    scaleY: 1 + 0.55 * l,
+    blur: baseBlur + l * baseBlur * 1.4,
+    alpha: baseAlpha * (1 - 0.48 * l),
+  };
+}
