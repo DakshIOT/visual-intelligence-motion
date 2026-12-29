@@ -89,4 +89,10 @@ Raw pixel MSE/L2 and PSNR punish harmless sub-pixel AA shifts while missing perc
 | `JuneYaooo/rea-video` | Shot-by-shot teardown and remake-plan schema. |
 | `danielwh2/ply2d` | Zero-WebGL 2.5D sprite stacking (isometric/pixel/lightweight fake-3D). |
 
+## 8. First-Principles AI, World Models & Inverse Graphics (Deep Track)
+
+- **[HOW_VIDEO_MODELS_WORK.md](HOW_VIDEO_MODELS_WORK.md)** — Bits (`fp16`/`fp8`) → GPU SIMD/GEMM → 3D VAE latents → DiT spacetime attention → Flow Matching ODE (`v = z1 - z0`) → RGB pixels.
+- **[WORLD_MODELS_AND_JEPA.md](WORLD_MODELS_AND_JEPA.md)** — **V-JEPA 2** (Meta AI, latent prediction, `V-JEPA 2-AC`, `IntPhys 2`, `CausalVQA`).
+- **[DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md](DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md)** — **Kolmogorov complexity / MDL**, **DreamCoder**, **Mitsuba 3 (`Dr.Jit`)**, **nvdiffrast**, **Taichi**, **SDFs (`smin`)**, plus working proof [tools/inverse_shader_demo.py](../tools/inverse_shader_demo.py).
+
 > **Honesty rule:** Always distinguish papers/repos we *study and apply mathematically* from tools actually *installed and executed* in the current environment.

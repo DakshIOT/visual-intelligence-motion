@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="100%">
+  <defs>
+    <linearGradient id="zbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#141b2a"/>
+    </linearGradient>
+    <marker id="zarr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c8da8"/>
+    </marker>
+    <marker id="garr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1dd1a1"/>
+    </marker>
+  </defs>
+  <rect width="920" height="340" rx="14" fill="url(#zbg)" stroke="#232d40" stroke-width="1.5"/>
+  <text x="30" y="32" fill="#f0f4fa" font-size="16" font-weight="700" font-family="system-ui,-apple-system,sans-serif">From 0s &amp; 1s to Fluid Motion — Two Paths, One Bridge</text>
+  <text x="30" y="51" fill="#8b97ad" font-size="11" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">Backpropagation tunes 10B opaque weights in Video DiTs  —  OR tunes ~15 clean physics/shader parameters in real code.</text>
+
+  <!-- TOP LANE: Video Model -->
+  <rect x="30" y="74" width="860" height="106" rx="12" fill="#121826" stroke="#2c3a54" stroke-width="1.2"/>
+  <text x="48" y="96" fill="#ff9ff3" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">PATH A · GENERATIVE VIDEO MODEL (NO EXPLICIT PHYSICS CODE)</text>
+
+  <rect x="48" y="108" width="140" height="58" rx="8" fill="#1a2234" stroke="#48dbfb" stroke-width="1.3"/>
+  <text x="118" y="132" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">0s &amp; 1s → Floats</text>
+  <text x="118" y="150" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">fp16 / bf16 / fp8</text>
+  <line x1="190" y1="137" x2="210" y2="137" stroke="#7c8da8" stroke-width="1.8" marker-end="url(#zarr)"/>
+
+  <rect x="212" y="108" width="150" height="58" rx="8" fill="#1a2234" stroke="#a29bfe" stroke-width="1.3"/>
+  <text x="287" y="132" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GPU Matrix Multiply</text>
+  <text x="287" y="150" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">Y = XW + b (SIMD)</text>
+  <line x1="364" y1="137" x2="384" y2="137" stroke="#7c8da8" stroke-width="1.8" marker-end="url(#zarr)"/>
+
+  <rect x="386" y="108" width="154" height="58" rx="8" fill="#1a2234" stroke="#feca57" stroke-width="1.3"/>
+  <text x="463" y="132" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">3D VAE + DiT Attn</text>
+  <text x="463" y="150" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">spacetime tokens</text>
+  <line x1="542" y1="137" x2="562" y2="137" stroke="#7c8da8" stroke-width="1.8" marker-end="url(#zarr)"/>
+
+  <rect x="564" y="108" width="150" height="58" rx="8" fill="#1a2234" stroke="#ff9ff3" stroke-width="1.3"/>
+  <text x="639" y="132" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Flow Matching ODE</text>
+  <text x="639" y="150" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">noise → v = z₁ − z₀</text>
+  <line x1="716" y1="137" x2="736" y2="137" stroke="#7c8da8" stroke-width="1.8" marker-end="url(#zarr)"/>
+
+  <rect x="738" y="108" width="134" height="58" rx="8" fill="#26172a" stroke="#ff6b6b" stroke-width="1.3"/>
+  <text x="805" y="132" text-anchor="middle" fill="#ffe1e1" font-size="11" font-weight="600" font-family="system-ui,sans-serif">10 MB Frozen MP4</text>
+  <text x="805" y="150" text-anchor="middle" fill="#ff9e9e" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">non-interactive</text>
+
+  <!-- BRIDGE ARROW -->
+  <line x1="460" y1="184" x2="460" y2="206" stroke="#1dd1a1" stroke-width="2.2" marker-end="url(#garr)"/>
+  <rect x="315" y="185" width="290" height="20" rx="10" fill="#0d2620" stroke="#1dd1a1" stroke-width="1"/>
+  <text x="460" y="199" text-anchor="middle" fill="#1dd1a1" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">BRIDGE: V-JEPA + MDL + DIFFERENTIABLE PHYSICS</text>
+
+  <!-- BOTTOM LANE: Our Goal -->
+  <rect x="30" y="210" width="860" height="106" rx="12" fill="#0f1d1f" stroke="#1dd1a1" stroke-width="1.4"/>
+  <text x="48" y="232" fill="#1dd1a1" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">PATH B · VISUAL INTELLIGENCE MOTION (SHORTEST INTERACTIVE PROGRAM)</text>
+
+  <rect x="48" y="244" width="154" height="58" rx="8" fill="#14262b" stroke="#48dbfb" stroke-width="1.3"/>
+  <text x="125" y="268" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Latent Motion Priors</text>
+  <text x="125" y="286" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">V-JEPA · CoTracker3</text>
+  <line x1="204" y1="273" x2="224" y2="273" stroke="#1dd1a1" stroke-width="1.8" marker-end="url(#garr)"/>
+
+  <rect x="226" y="244" width="160" height="58" rx="8" fill="#14262b" stroke="#a29bfe" stroke-width="1.3"/>
+  <text x="306" y="268" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Shortest Program</text>
+  <text x="306" y="286" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">MDL · SDF · Spring</text>
+  <line x1="388" y1="273" x2="408" y2="273" stroke="#1dd1a1" stroke-width="1.8" marker-end="url(#garr)"/>
+
+  <rect x="410" y="244" width="170" height="58" rx="8" fill="#14262b" stroke="#feca57" stroke-width="1.3"/>
+  <text x="495" y="268" text-anchor="middle" fill="#e6edf6" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Inverse Graphics Opt</text>
+  <text x="495" y="286" text-anchor="middle" fill="#8b97ad" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">∂L/∂θ (k,c,fold,GGX)</text>
+  <line x1="582" y1="273" x2="602" y2="273" stroke="#1dd1a1" stroke-width="1.8" marker-end="url(#garr)"/>
+
+  <rect x="604" y="244" width="268" height="58" rx="8" fill="#103028" stroke="#1dd1a1" stroke-width="1.6"/>
+  <text x="738" y="268" text-anchor="middle" fill="#d9fff4" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">~2 KB Interactive Code (5000× smaller)</text>
+  <text x="738" y="286" text-anchor="middle" fill="#7be8ca" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">120Hz · crisp · flick · interrupt · live</text>
+</svg>

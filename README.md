@@ -114,6 +114,24 @@ A flipping card or paper bill breaks feel instantly if **any one** of these thre
 
 ---
 
+## ⚡ First-Principles Bridge: 0s & 1s → World Models → Inverse Graphics
+
+![From 0s and 1s to Fluid Motion — Two Paths, One Bridge](assets/zero_to_motion.svg)
+
+We added a dedicated three-part deep-research track answering *how GPUs actually create motion without code* and *how we steal that exact gradient math to synthesize compact interactive code*:
+
+1. **[How GPUs & Video Models Actually Work](research/HOW_VIDEO_MODELS_WORK.md)** — From `0`/`1` bits & `fp16`/`fp8` floats → parallel GPU matrix multiply (`Y = XW + b`) → **3D VAE** latent compression → **DiT spacetime tokens & self-attention** → **Flow Matching** ($\mathbf{v} = z_1 - z_0$) → fluid pixels.
+2. **[V-JEPA 2, World Models & Intuitive Physics](research/WORLD_MODELS_AND_JEPA.md)** — Why **latent prediction** (`JEPA`) beats pixel generation for visual intelligence (ignoring irrelevant noise, learning causality & permanence), `V-JEPA 2-AC` action conditioning, and `IntPhys 2` / `CausalVQA`.
+3. **[Differentiable Physics, Inverse Graphics & Visual Program Synthesis](research/DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md)** — **Kolmogorov complexity / MDL** (*10 MB MP4 → 2 KB interactive program*), **Mitsuba 3**, **nvdiffrast**, **Taichi**, **DreamCoder**, and **Signed Distance Fields (SDFs)**.
+
+### Working Inverse-Graphics Proof (`tools/inverse_shader_demo.py`)
+
+![Inverse Graphics Demo — Target vs Wrong Initial Guess vs Recovered vs 6x Error](assets/inverse_graphics_result.png)
+
+Starting from a **wrong flat/matte/mis-lit guess** (`k=75` vs `140`, `c=22` vs `15`, `d_flip=0.03` vs `0.16`, `roughness=0.62` vs `0.30`, `glare=0.20` vs `0.85`, `light_x=+0.30` vs `-0.55`), `tools/inverse_shader_demo.py` optimizes **purely against rendered RGB pixels** (20 evaluations) and recovers all 6 physics + shader parameters (`pixel_rmse: 0.08065 → 0.00000`). *(Honest note: synthetic same-model recovery proving the gradient math; real videos add `CoTracker3`/`SAM 2`, perceptual `FLIP`/`DISTS` losses, and photographic albedo.)*
+
+---
+
 ## 📚 Research Foundations
 
 Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) and [VIDEO_MODELS.md](VIDEO_MODELS.md).
@@ -217,11 +235,16 @@ visual-intelligence-motion/
 ├── assets/
 │   ├── pipeline_architecture.svg      # 6-layer closed-loop diagram
 │   ├── spring_regimes.svg             # Analytical step-response curves (all 6 presets)
-│   └── fold_glare_geometry.svg        # Fold bulge, analytic normals, GGX glare, shadow
+│   ├── fold_glare_geometry.svg        # Fold bulge, analytic normals, GGX glare, shadow
+│   ├── zero_to_motion.svg             # 0s & 1s → Video DiT vs. Inverse Graphics bridge
+│   └── inverse_graphics_result.png    # Verified pixel-to-physics/shader recovery grid
 ├── research/
 │   ├── RESEARCH_PAPERS.md             # Vision science, SOTA models, metrics, repos
 │   ├── PHYSICS_AND_MATH.md            # ODEs, RK4, Bezier, fold, GGX, shadows, homography
 │   ├── INTERACTION_AND_FLUID.md       # Jerk, div/curl fields, flick projection, rubber-band
+│   ├── HOW_VIDEO_MODELS_WORK.md       # 0s & 1s, GPUs, 3D VAE, DiT attention, flow matching
+│   ├── WORLD_MODELS_AND_JEPA.md       # V-JEPA 2, latent prediction, intuitive physics
+│   ├── DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md # MDL, Mitsuba/nvdiffrast/Taichi, SDFs
 │   └── RENDERING_STACK.md             # Three.js GLSL, GSAP, Motion, WebGPU, Rust/WASM
 ├── templates/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
@@ -230,6 +253,7 @@ visual-intelligence-motion/
 │   ├── analyze_motion.py              # Kymographs, heat, flow/div/curl, edges, CSV
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
 │   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
+│   ├── inverse_shader_demo.py         # Pixel → spring/fold/GGX/light recovery proof
 │   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
 └── rust/vim-physics/
     ├── Cargo.toml                     # Zero-dep core + optional `wasm` feature

@@ -13,6 +13,9 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [ARCHITECTURE.md](ARCHITECTURE.md) — 6-layer perception → physics → rendering → verification hierarchy
 - [LESSONS.md](LESSONS.md) — dated post-mortems & hard rules (NEVER repeat a logged mistake)
 - [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) — vision science, point tracking, segmentation, IID, perceptual metrics
+- [research/HOW_VIDEO_MODELS_WORK.md](research/HOW_VIDEO_MODELS_WORK.md) — 0s & 1s, GPU matrix multiply, 3D VAE, DiT attention, flow matching
+- [research/WORLD_MODELS_AND_JEPA.md](research/WORLD_MODELS_AND_JEPA.md) — V-JEPA 2 latent prediction & intuitive physics (action conditioning)
+- [research/DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md](research/DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md) — Kolmogorov/MDL, inverse graphics (Mitsuba/nvdiffrast/Taichi), SDFs
 - [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
 - [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
