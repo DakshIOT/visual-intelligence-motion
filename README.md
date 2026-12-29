@@ -52,3 +52,5 @@ Every talk, research, mistake and motion updates README + [LESSONS.md](LESSONS.m
 
 ## One Flow
 Video -> dense frames -> RIFE slow-mo -> RAFT/SEA-RAFT flow heat -> Flow4Agent motion tokens -> edges/primal sketch -> prediction residual -> invariant anchor -> spring fit -> build single-element -> screenshot diff -> Daksh feel -> lessons/repo/skill update -> repeat
+
+Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) perception, representation, physics, generation, verification, learning.
