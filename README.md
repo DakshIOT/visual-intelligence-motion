@@ -2,94 +2,239 @@
 
 # 👁️ Visual Intelligence Motion
 
-### One step closer to seeing, understanding, and coding motion like a human
+### Seeing, understanding, modeling, and coding motion like a human
 
-![Research](https://img.shields.io/badge/research-living-blue) ![Physics](https://img.shields.io/badge/motion-physics%20%26%20math-purple) ![Vision](https://img.shields.io/badge/vision-intelligence-green) ![Skill](https://img.shields.io/badge/agent-skill-orange)
+![Research](https://img.shields.io/badge/research-living-2563eb?style=for-the-badge)
+![Physics](https://img.shields.io/badge/physics%20%26%20math-verified-7c3aed?style=for-the-badge)
+![Vision](https://img.shields.io/badge/computer%20vision-kymograph%20%2B%20flow-0891b2?style=for-the-badge)
+![Stack](https://img.shields.io/badge/Three.js%20·%20GSAP%20·%20Rust%2FWASM-10b981?style=for-the-badge)
+![Skill](https://img.shields.io/badge/agent%20skill-ready-f59e0b?style=for-the-badge)
 
 **AI samples frames. Humans construct motion.**
+
+*A living research lab, mathematical specification, executable Python toolkit, Rust/WASM physics core, and agent skill for turning reference videos into feel-accurate, interactive UI/3D/particle animations.*
+
+[Architecture](#-architecture) · [Physics & Math](#-physics--motion-math) · [Research](#-research-foundations) · [Rendering Stack](#-rendering-stack) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
 
 </div>
 
 ---
 
-## 🧠 Why
-Minor discrepancies break feel—wrong notch geometry, desynced crossfades, rigid flips, static shadows, or flat text over a living material. **Visualization and physics first, code second.**
+## 🧠 Why This Exists
 
-## 🔁 One Flow
+Most "video-to-animation" workflows fail for the same reason: a model eyeballs a handful of sparse screenshots, guesses a spring, draws flat CSS/SVG shapes, and calls it done. **Minor discrepancies destroy feel:**
+
+- A rigid flip instead of a **curved paper fold** with **angle-driven glare** and **lift-driven shadows**.
+- Overlapping chrome swaps when the reference **sequences phases strictly** (`roll → odometer → rows`).
+- Confusing **promo camera zoom** with true UI motion.
+- Illustrated SVG substitutes where the reference is **photographic material** (or flat text sitting over living grass particles).
+- Static shadows, drifted anchors at narrow widths (`320–360px`), or toggle labels tied to target state instead of live progress $p$.
+
+**Core Principle:** *Visualization first. Physics & measurement second. Code third. Human feel test last.*
+
+---
+
+## 🏗️ Architecture
+
+![Visual Intelligence Motion — 6-Layer Closed-Loop Architecture](assets/pipeline_architecture.svg)
+
+### Closed-Loop Agent Workflow
+
+```mermaid
+flowchart LR
+    V["Reference Video (native fps)"] --> P["analyze_motion.py (kymographs, heat, edges, flow)"]
+    P --> G["Optional GPU Layer (CoTracker3, SEA-RAFT, SAM 2/3, RGB-X)"]
+    G --> F["fit_motion.py (Spring ODE & Cubic-Bezier fit)"]
+    F --> S["Dense Motion Spec (templates/motion_spec.template.md)"]
+    S --> A["Fresh Photo Assets (animated parts removed)"]
+    A --> R["Renderer by Physics (Three.js GLSL, GSAP, Motion, Rust-WASM)"]
+    R --> D["diff_viewer.py (SSIM, Edge Error, FLIP, DISTS)"]
+    D --> H["Human Feel Test (1-10)"]
+    H -->|"Log & Refine"| L["LESSONS + DATA + PRESETS + SKILL"]
+    L -.-> P
 ```
-Reference Video
-  → Dense Frames & X-T / Y-T Kymographs (Adelson–Bergen)
-  → Motion Energy Heat + Residual/Surprise
-  → Point Tracking (CoTracker3 / AllTracker) & Flow (SEA-RAFT)
-  → Object Masks (SAM 2/3) + Background Homography (UI vs. Camera)
-  → Intrinsic Decomposition (RGB↔X / Marigold IID: albedo vs. glare/shadow)
-  → Spring / Bezier Physics Fit (tools/fit_motion.py)
-  → Dense Motion Spec (templates/motion_spec.template.md)
-  → Fresh Photographic Assets (animated parts removed)
-  → Renderer by Physics (Three.js GLSL / GSAP / Motion / Canvas2D / ply2d / Rust-WASM)
-  → Quantitative & Visual Diff (tools/diff_viewer.py: SSIM / Edge / FLIP / DISTS)
-  → Human Feel Test (1–10)
-  → Update LESSONS + DATA + PRESETS + SKILL
+
+---
+
+## 📐 Physics & Motion Math
+
+Every curve, fold, glare highlight, shadow, and particle motion in this repo is grounded in exact math—never guesswork. See [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) for full derivations.
+
+### 1. Damped Harmonic Oscillator (Exact Spring Presets)
+
+![Damped Harmonic Oscillator Presets — Exact Step Response](assets/spring_regimes.svg)
+
+Governing ODE for displacement $x(t)$ toward target $x^*$ with mass $m$, stiffness $k$, and damping $c$:
+
+$$m\ddot{x} + c\dot{x} + k(x - x^*) = 0, \qquad \omega_n = \sqrt{\frac{k}{m}}, \qquad \zeta = \frac{c}{2\sqrt{km}}$$
+
+For the underdamped regime ($\zeta < 1$, $\omega_d = \omega_n\sqrt{1 - \zeta^2}$), step response, percent overshoot, and approximate 2% settle time are:
+
+$$x(t) = x^* - e^{-\zeta\omega_n t}\left(\cos(\omega_d t) + \frac{\zeta}{\sqrt{1 - \zeta^2}}\sin(\omega_d t)\right)$$
+
+$$PO = 100 \cdot \exp\!\left(-\frac{\pi\zeta}{\sqrt{1 - \zeta^2}}\right), \qquad T_s \approx \frac{4}{\zeta\omega_n}$$
+
+| Preset | $k$ | $c$ | $\omega_n$ (rad/s) | $\zeta$ | Overshoot % | ~2% Settle | Use Case |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `snappy` | 500 | 32 | 22.36 | 0.716 | 4.0% | ~250 ms | Crisp buttons & toggles |
+| `smooth` | 300 | 30 | 17.32 | 0.866 | 0.4% | ~267 ms | Drawers & smooth shifts |
+| `popover` | 235 | 25 | 15.33 | 0.815 | 1.2% | ~320 ms | Calendar Popover notch reveal |
+| `gentle` | 120 | 20 | 10.95 | 0.913 | 0.1% | ~400 ms | Soft panels & ambient lifts |
+| `bouncy` | 400 | 18 | 20.00 | 0.450 | 20.5% | ~444 ms | Playful attention pops |
+| `card-split` | 55 | 13 | 7.42 | 0.876 | 0.3% | ~615 ms | Referral Bonus master progress `p` |
+
+> **Single-Progress Invariant:** Drive multi-phase reversible transitions from **one spring scalar $p \in [0, 1]$** using $\text{phase}(p; a, b) = \operatorname{clamp}\!\left(\frac{p-a}{b-a}, 0, 1\right)$. Reverse playback happens in exact inverse order for free—and UI labels always track live $p$, never the target state.
+
+---
+
+### 2. Micro-Material Triad: Fold, Glare & Dynamic Shadow
+
+![Micro-Material Triad: Cylindrical Fold, Analytic Normals, GGX Glare, and Dynamic Shadow](assets/fold_glare_geometry.svg)
+
+A flipping card or paper bill breaks feel instantly if **any one** of these three layers is static:
+
+1. **Cylindrical arch bulge** ($s \in [-0.5, 0.5]$ across card width $W$; centre leads, corners lag):
+   $$z(s, \theta) = D(\theta)(1 - 4s^2), \qquad D(\theta, \text{fan}) = W\big(d_{\text{rest}} + d_{\text{flip}}|\sin\theta| + d_{\text{land}}\sin(\pi \cdot \text{fan})\big)$$
+2. **Analytic surface normal** (zero CSS strip seams, ready for GLSL or Rust):
+   $$\mathbf{n}(s) = \frac{\left(-\dfrac{\partial z}{\partial x},\; 0,\; 1\right)}{\sqrt{1 + \left(\dfrac{\partial z}{\partial x}\right)^2}}, \qquad \frac{\partial z}{\partial x} = -\frac{8D(\theta)\,s}{W}$$
+3. **Angle-driven GGX specular glare + Schlick Fresnel** *(never wall-clock time-driven!)*:
+   $$D_{\text{GGX}}(\mathbf{n}\cdot\mathbf{h}) = \frac{\alpha^2}{\pi\big((\mathbf{n}\cdot\mathbf{h})^2(\alpha^2 - 1) + 1\big)^2}, \qquad F(\mathbf{v}\cdot\mathbf{h}) = F_0 + (1 - F_0)(1 - \mathbf{v}\cdot\mathbf{h})^5$$
+4. **Lift-driven contact shadow** (light upper-left; $\ell \in [0, 1]$):
+   $$\text{scale}_x = 1 - 0.17\ell, \qquad \text{scale}_y = 1 + 0.55\ell, \qquad \alpha(\ell) = \alpha_0(1 - 0.48\ell)$$
+
+---
+
+### 3. Additional Mathematical Foundations
+
+- **Cubic-Bezier Inversion (Newton-Raphson):** Solves $B_x(u) = t$ iteratively via $u_{k+1} = u_k - (B_x(u_k) - t)/B_x'(u_k)$ with bisection fallback inside [tools/fit_motion.py](tools/fit_motion.py).
+- **Spacetime Kymographs (Adelson–Bergen $x$-$y$-$t$):** $K_Y(t, y) = I(x_0, y, t)$ and $K_X(t, x) = I(x, y_0, t)$ turn 60fps video motion directly into readable curves exposing easing, overshoot, stagger, and lip growth in one PNG.
+- **Isometric Ground-Plane Projection (Material Particles):** $\mathbf{p}_{\text{screen}} = \mathbf{o} + g_x \mathbf{u} + g_y \mathbf{v}$ (Energy Cards v2: $\mathbf{u}=(0.885, 0.505)$, $\mathbf{v}=(0.460, -0.545)$) with frame-rate-normalized damping $d_{\Delta t} = d_{60}^{60\Delta t}$ and sorted-axis morph pairing.
+- **Camera vs. UI Separation (Homography):** Compute $\mathbf{H}_{t \to t+1}$ via RANSAC (`q' ~ Hq`) strictly on keypoints *outside* foreground masks to isolate true UI motion from promo zoom/pan.
+- **Color Palette Ramp:** Avoid muddy linear RGB grey between day and night by mixing a 3-stop dusk/dawn bell $w_{\text{dusk}}(n) = \sin(\pi n)$ (or interpolating in OKLab).
+
+---
+
+## 📚 Research Foundations
+
+Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) and [VIDEO_MODELS.md](VIDEO_MODELS.md).
+
+| Domain | Key Papers / Models / Thinkers | Why It Matters Here |
+|---|---|---|
+| **Human Vision & Neuroscience** | Hoffman (*Visual Intelligence*), Gibson ($\tau$ optic flow), Helmholtz (unconscious inference), Marr (primal sketch), Adelson & Bergen ($x$-$y$-$t$ motion energy), Rao & Ballard (predictive coding), Friston (free energy / surprise), Gestalt (common fate) | Frames perception as active 3D/material construction, residual surprise, and spatiotemporal energy. |
+| **Long-Range Point Tracking** | **CoTracker3** (Meta AI), **AllTracker** (ICCV 2025), **TAPIR** (DeepMind) | Replaces drifting frame-to-frame flow as primary signal; tracks corner lag vs. bulge & occlusions. |
+| **Optical Flow & Motion Prior** | **SEA-RAFT** (ECCV), **RAFT** (ONNX), **Flow4Agent** (TGO/MTP tokens) | Dense confidence-weighted flow for grass, sweeps, particles, and attention pruning. |
+| **Segmentation & Layering** | **SAM 2 / SAM 3 (3.1)**, **SAMURAI**, background homography | Separates camera zoom from UI motion and identifies moving layers to strip from assets. |
+| **Intrinsic Decomposition** | **RGB↔X / V-RGBX** (SIGGRAPH), **Marigold IID** | Isolates albedo vs. normals, roughness, glare, and shadow residuals from keyframes. |
+| **Perceptual Diff Metrics** | **FLIP** (NVIDIA/Disney), **DISTS**, **LPIPS**, **FVD** | Catches glare/shadow/edge defects while tolerating harmless sub-pixel AA shifts. |
+| **VFI Caution** | **RIFE**, **GIMM-VFI** (LPIPS variants) | Useful for organic footage only—avoid over crisp UI text (ghosts/smears letters). |
+| **Related Open Ecosystem** | `animation-video-to-code`, `motiscope`, `animation-reverse-engineering`, `reanimate`, `rea-video`, `ply2d` | Agent-skill workflows, exact time picking, shot teardowns, and zero-WebGL 2.5D sprites. |
+
+> **Honesty rule:** We explicitly distinguish concepts/models we *apply mathematically* from tools actually *installed and executed* locally. Never claim fluid video watching.
+
+---
+
+## 🛠️ Rendering Stack
+
+**Rule:** Choose renderer by **motion physics**, not habit. Ready-to-copy shaders and code live in [research/RENDERING_STACK.md](research/RENDERING_STACK.md).
+
+| Physics Requirement | Renderer | Role in Repo |
+|---|---|---|
+| 3D curved fold, curl, analytic normals, GGX glare | **Three.js + GLSL** | Eliminates CSS strip seams & `preserve-3d` flattening traps |
+| 1k–100k interactive spring particles | **Three.js `Points` (+ WebGPU compute)** | GPU drawing + momentum/pointer fling + smooth morphs |
+| Heavy physics, 15k+ particles, zero-GC 120Hz loops | **Rust → WASM (`rust/vim-physics/`)** | Shared math crate (`DampedSpring`, RK4, `CylindricalFold`, `ParticleField`) |
+| Multi-phase timelines, slow-mo, deterministic seek | **GSAP** | Single clock with `window.__motion.seek(t)` for diffing |
+| Spring UI state, gestures, shared-element morphs | **Motion / Framer Motion** | Single spring progress `p` driving all phase segments |
+| Crisp light vector overlays (blades, sparks, glow) | **Canvas2D** | Composited cleanly over generated photographic scenes |
+| Lightweight isometric / pixel / fake-3D rigs | **`ply2d` (MIT)** | Zero-WebGL 2.5D sprite stacking |
+| Simple transforms & opacity | **CSS / WAAPI** | Zero-JS compositor-thread motion |
+
+---
+
+## ⚡ Quick Start
+
+### 1. Python Phase-1 Toolkit (CPU-only, zero GPU needed)
+
+```bash
+pip install -r tools/requirements.txt
+
+# 1. Extract kymographs, motion heat, peak flow, edges, contact sheet & trajectory
+python tools/analyze_motion.py reference.mp4 -o out/ref --slice-x 0.5 --slice-y 0.5
+
+# 2. Recover exact spring (k, c, ζ, ω_n, PO%, T_s) & CSS cubic-bezier(...)
+python tools/fit_motion.py out/ref/trajectory.csv --col cy
+
+# Or run the built-in synthetic spring recovery demo:
+python tools/fit_motion.py --demo
+
+# 3. Quantitatively diff & inspect reference vs. build (Split Wipe / Onion Skin / Heatmap)
+python tools/diff_viewer.py ref_frame.png build_frame.png -o out/diff
 ```
+
+**Verified Pixel Round-Trip Result** *(synthetic 60fps test clip, ground truth `k=235, c=25, t0=0.200s`)*:
+- `analyze_motion.py` (temporal-median background subtraction) → `fit_motion.py` recovered **`k=245.84, c=26.27, t0=0.2011s` (1.1 ms error), $R^2 = 0.99998$, RMSE = `0.00153`**, correctly picking `spring` over `cubic_bezier`.
+
+### 2. Rust / WebAssembly Physics Crate (`rust/vim-physics/`)
+
+```bash
+cd rust/vim-physics
+cargo test                                         # native unit tests
+wasm-pack build --target web -- --features wasm    # browser ESM module
+```
+
+*(Note: Rust crate was authored cleanly with zero required dependencies and optional `wasm-bindgen`, awaiting local verification on a machine with `cargo` installed.)*
+
+---
+
+## 🎯 Experiments
+
+| Experiment | Source | Fitted / Measured Physics | Key Breakthrough | Feel |
+|---|---|---|---|---|
+| **Calendar Popover** | 6s @ 60fps | `235/25` ($\zeta=0.815$) | Notch lobe zoom crops, rummy-card fanned tiles | pending |
+| **Calendar Roll** | 5s @ 60fps | `~0.7s` roll → `0.4s` odometer | Strict phase separation, cylinder lip growth, camera zoom separated | pending |
+| **Referral Bonus Split** | 5s @ 60fps | `55/13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s` | Single `p`, fresh photo bills, medallion crossfade, fold + glare + dynamic shadow | pending |
+| **Energy Cards v1 → v2** | 16.8s @ 60fps | GSAP `16.8s`, Three.js `2,600` pts/card, `k=0.042 d=0.845`, `R=0.34W` | Bladeless turbines, truckless depot, 3-stop day→dusk→night, value-change burst | pending |
+| **Tilt Rotor Grass** | — | pending measurement | Tracked in handoff; awaiting frame extraction & post-mortem | pending |
 
 ---
 
 ## 🗺️ Repository Map
 
-### Core Docs & Agent Skill
-| File | Purpose |
-|---|---|
-| [SKILL.md](SKILL.md) | Production agent skill (`visual-intelligence-motion`) encoding the full protocol |
-| [AGENT_HANDOFF.md](AGENT_HANDOFF.md) | Fast bootstrap card for starting a new agent session |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 6-layer system architecture & renderer decision matrix |
-| [LESSONS.md](LESSONS.md) | Living log of mistakes, pixel re-audits, corrections & hard rules |
-| [DATA.md](DATA.md) | Motion experiment dataset & measured parameters |
-| [PRESETS.md](PRESETS.md) | Verified spring presets with exact $\omega_n$, $\zeta$, overshoot %, and settle time |
-| [BENCHMARK.md](BENCHMARK.md) | Quantitative diff rubric & failure taxonomy |
-| [HUGGINGFACE.md](HUGGINGFACE.md) | Open models for tracking, flow, segmentation, intrinsic shading & VFI |
-| [VIDEO_MODELS.md](VIDEO_MODELS.md) | Video DiT architecture notes, open weights & WebGPU limits |
-
-### Deep Technical References
-| File | Purpose |
-|---|---|
-| [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) | Neuroscience + vision papers (Hoffman, Gibson, Helmholtz, Marr, Adelson–Bergen, Rao–Ballard, Friston, Flow4Agent, CoTracker3, AllTracker, SEA-RAFT, SAM 2/3, RGB↔X, Marigold IID, FLIP, DISTS) |
-| [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) | Exact ODEs, damping regimes, RK4, cubic-bezier inversion, cylindrical fold normals, GGX glare, dynamic shadows, isometric projection, kymographs, homography, Savitzky-Golay |
-| [research/RENDERING_STACK.md](research/RENDERING_STACK.md) | Copy-ready patterns for Three.js/GLSL shaders, GSAP master timelines, Motion/Framer single-progress `p`, WebGPU, Canvas2D, `ply2d`, and Rust/WASM |
-| [templates/motion_spec.template.md](templates/motion_spec.template.md) | Mandatory dense motion spec filled before writing animation code |
-
-### Executable Tools & Physics Crate
-| Path | Purpose |
-|---|---|
-| [tools/analyze_motion.py](tools/analyze_motion.py) | CPU video analyzer → `kymograph_xt/yt.png`, `motion_heat.png`, `flow_peak.png`, `edges_*.png`, `contact_sheet.png`, `motion_energy.csv`, `trajectory.csv`, `telemetry.json` |
-| [tools/fit_motion.py](tools/fit_motion.py) | Fits exact damped harmonic oscillator (`k, c, ζ, ω_n, PO%, T_s`) and CSS `cubic-bezier(...)` with RMSE & R² comparison |
-| [tools/diff_viewer.py](tools/diff_viewer.py) | Computes SSIM, Sobel edge error, MAE/RMSE (+ optional NVIDIA FLIP) and emits self-contained split-wipe / onion-skin / heatmap HTML viewer |
-| [rust/vim-physics/](rust/vim-physics/) | Zero-dep Rust physics core (`DampedSpring`, RK4, `CylindricalFold`, `ggx_specular`, `ParticleField`, isometric projection) with optional `wasm-bindgen` feature |
-
----
-
-## ⚡ Quick Start (Python Phase-1 Tools)
-```bash
-pip install -r tools/requirements.txt
-
-# 1. Analyze a reference video
-python tools/analyze_motion.py reference.mp4 -o out/ref
-
-# 2. Fit exact spring & cubic-bezier parameters
-python tools/fit_motion.py out/ref/trajectory.csv --col cy
-# or test synthetic recovery:
-python tools/fit_motion.py --demo
-
-# 3. Compare built render against reference crop
-python tools/diff_viewer.py ref_frame.png build_frame.png -o out/diff
+```text
+visual-intelligence-motion/
+├── README.md                          # You are here
+├── SKILL.md                           # Production Agent Skill (6-step protocol)
+├── AGENT_HANDOFF.md                   # Fast bootstrap card for new sessions
+├── ARCHITECTURE.md                    # 6-layer system architecture & stack matrix
+├── LESSONS.md                         # Living post-mortem log & hard rules
+├── DATA.md                            # Experiment dataset table
+├── PRESETS.md                         # Verified spring & particle presets
+├── BENCHMARK.md                       # Quantitative rubric & failure taxonomy
+├── HUGGINGFACE.md                     # Open vision/flow/segmentation/IID models
+├── VIDEO_MODELS.md                    # Video DiT notes & WebGPU limits
+├── assets/
+│   ├── pipeline_architecture.svg      # 6-layer closed-loop diagram
+│   ├── spring_regimes.svg             # Analytical step-response curves (all 6 presets)
+│   └── fold_glare_geometry.svg        # Fold bulge, analytic normals, GGX glare, shadow
+├── research/
+│   ├── RESEARCH_PAPERS.md             # Vision science, SOTA models, metrics, repos
+│   ├── PHYSICS_AND_MATH.md            # ODEs, RK4, Bezier, fold, GGX, shadows, homography
+│   └── RENDERING_STACK.md             # Three.js GLSL, GSAP, Motion, WebGPU, Rust/WASM
+├── templates/
+│   └── motion_spec.template.md        # Pre-code dense motion spec template
+├── tools/
+│   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
+│   ├── analyze_motion.py              # Kymographs, heat, flow, edges, centroid CSV
+│   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
+│   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
+└── rust/vim-physics/
+    ├── Cargo.toml                     # Zero-dep core + optional `wasm` feature
+    └── src/lib.rs                     # Springs, RK4, fold, GGX, shadows, ParticleField
 ```
 
-## 🎯 Experiments
-- **Calendar Popover Motion** — notch lobe, rummy-card icons, spring `235/25`
-- **Calendar Roll Motion** — paper cylinder lip, single-step odometer, ~`0.7s` roll
-- **Referral Bonus Split** — single progress `p` (`55/13`), photographic assets, cylindrical fold + glare + dynamic shadows
-- **Energy Cards (Particle Grass)** — 3 isometric cards, GSAP 16.8s loop, Three.js 2,600 pts/card, CPU spring dispersal, dusk/night palette
-- **Tilt Rotor Grass** — tracked in handoff (pending dataset log & post-mortem)
-
 ---
 
-<div align="center"><b>Visualization is important. Physics makes it real. Measurement keeps it honest.</b></div>
+<div align="center">
+
+**Visualization is important. Physics makes it real. Measurement keeps it honest.**
+
+</div>

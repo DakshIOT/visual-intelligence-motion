@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="100%">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c1018"/>
+      <stop offset="100%" stop-color="#131926"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4e5d78"/>
+      <stop offset="32%" stop-color="#d7e4f8"/>
+      <stop offset="46%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#9cb0cf"/>
+      <stop offset="100%" stop-color="#3c475c"/>
+    </linearGradient>
+    <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#48dbfb"/>
+    </marker>
+    <marker id="arrY" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#feca57"/>
+    </marker>
+  </defs>
+  <rect width="920" height="320" rx="14" fill="url(#bg2)" stroke="#232c3d" stroke-width="1.5"/>
+  <text x="36" y="30" fill="#f0f4fa" font-size="16" font-weight="700" font-family="system-ui,-apple-system,sans-serif">Micro-Material Triad: Cylindrical Fold · Analytic Normals · GGX Glare · Dynamic Shadow</text>
+  <text x="36" y="48" fill="#8b97ad" font-size="11" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">z(s, θ) = D(θ)·(1 - 4s²)   |   n(s) = normalize(-∂z/∂x, 0, 1)   |   glare = f(N·H, roughness) — never f(t)</text>
+  <line x1="160" y1="175" x2="760" y2="175" stroke="#2f3a4f" stroke-width="1.5" stroke-dasharray="6,5"/>
+  <text x="768" y="179" fill="#6e7c96" font-size="10" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">z = 0</text>
+  <ellipse cx="496" cy="242" rx="190" ry="26" fill="url(#shadowGrad)"/>
+  <text x="496" y="282" text-anchor="middle" fill="#8b97ad" font-size="11" font-family="system-ui,sans-serif">Contact Shadow: shifts down-right, softens, α·(1 − 0.48ℓ), scaleX(1−0.17ℓ), scaleY(1+0.55ℓ)</text>
+  <circle cx="135" cy="82" r="14" fill="#feca57" opacity="0.22"/>
+  <circle cx="135" cy="82" r="7" fill="#feca57"/>
+  <line x1="149" y1="86" x2="365" y2="112" stroke="#feca57" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrY)"/>
+  <text x="36" y="88" fill="#feca57" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Light L</text>
+  <text x="36" y="102" fill="#8b97ad" font-size="10" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">(upper-left)</text>
+  <polyline fill="none" stroke="url(#cardGrad)" stroke-width="10" stroke-linecap="round" points="250.0,175.0 260.5,167.6 271.0,160.6 281.5,153.9 292.0,147.6 302.5,141.8 313.0,136.2 323.5,131.1 334.0,126.4 344.5,122.0 355.0,118.0 365.5,114.4 376.0,111.2 386.5,108.3 397.0,105.8 407.5,103.8 418.0,102.0 428.5,100.7 439.0,99.8 449.5,99.2 460.0,99.0 470.5,99.2 481.0,99.8 491.5,100.7 502.0,102.0 512.5,103.8 523.0,105.8 533.5,108.3 544.0,111.2 554.5,114.4 565.0,118.0 575.5,122.0 586.0,126.4 596.5,131.1 607.0,136.2 617.5,141.8 628.0,147.6 638.5,153.9 649.0,160.6 659.5,167.6 670.0,175.0"/>
+  <line x1="250.0" y1="175.0" x2="225.4" y2="141.0" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="250.0" cy="175.0" r="3" fill="#48dbfb"/><line x1="302.5" y1="141.8" x2="282.5" y2="104.8" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="302.5" cy="141.8" r="3" fill="#48dbfb"/><line x1="355.0" y1="118.0" x2="340.7" y2="78.5" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="355.0" cy="118.0" r="3" fill="#48dbfb"/><line x1="407.5" y1="103.8" x2="400.0" y2="62.4" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="407.5" cy="103.8" r="3" fill="#48dbfb"/><line x1="460.0" y1="99.0" x2="460.0" y2="57.0" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="460.0" cy="99.0" r="3" fill="#48dbfb"/><line x1="512.5" y1="103.8" x2="520.0" y2="62.4" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="512.5" cy="103.8" r="3" fill="#48dbfb"/><line x1="565.0" y1="118.0" x2="579.3" y2="78.5" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="565.0" cy="118.0" r="3" fill="#48dbfb"/><line x1="617.5" y1="141.8" x2="637.5" y2="104.8" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="617.5" cy="141.8" r="3" fill="#48dbfb"/><line x1="670.0" y1="175.0" x2="694.6" y2="141.0" stroke="#48dbfb" stroke-width="2" marker-end="url(#arr)"/><circle cx="670.0" cy="175.0" r="3" fill="#48dbfb"/>
+  <line x1="460" y1="175" x2="460" y2="99" stroke="#ff9ff3" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="468" y="141.0" fill="#ff9ff3" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">D(θ) ≈ 0.115W</text>
+  <text x="435" y="72" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600" font-family="system-ui,sans-serif">GGX Specular Peak</text>
+  <text x="720" y="114" fill="#48dbfb" font-size="11" font-family="system-ui,sans-serif">Analytic normals n(s)</text>
+  <text x="720" y="128" fill="#8b97ad" font-size="10" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">(zero CSS strip seams)</text>
+  <text x="235" y="198" text-anchor="middle" fill="#8b97ad" font-size="10" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">s = -0.5 (lags)</text>
+  <text x="685" y="198" text-anchor="middle" fill="#8b97ad" font-size="10" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">s = +0.5 (lags)</text>
+</svg>

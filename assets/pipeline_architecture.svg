@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="100%">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c1018"/>
+      <stop offset="100%" stop-color="#131926"/>
+    </linearGradient>
+    <marker id="pArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6c7a96"/>
+    </marker>
+    <marker id="loopArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff9ff3"/>
+    </marker>
+  </defs>
+  <rect width="920" height="290" rx="14" fill="url(#bg3)" stroke="#232c3d" stroke-width="1.5"/>
+  <text x="26" y="34" fill="#f0f4fa" font-size="16" font-weight="700" font-family="system-ui,-apple-system,sans-serif">Visual Intelligence Motion — 6-Layer Closed-Loop Architecture</text>
+  <text x="26" y="54" fill="#8b97ad" font-size="11" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">Reference Video  →  Measurement &amp; Physics  →  Renderer by Physics  →  Perceptual Diff  →  Human Feel  →  Skill Memory</text>
+  
+    <rect x="24.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#48dbfb" stroke-width="1.6"/>
+    <rect x="24.0" y="88" width="132" height="28" rx="11" fill="#48dbfb" opacity="0.18"/>
+    <text x="90.0" y="106" text-anchor="middle" fill="#48dbfb" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">1 · PERCEPTION</text>
+    <text x="90.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">Frames · Kymographs</text>
+    <text x="90.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">CoTracker3 · AllTracker</text>
+    <text x="90.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">SEA-RAFT · SAM 2/3</text>
+    <line x1="158.0" y1="154.0" x2="170.0" y2="154.0" stroke="#6c7a96" stroke-width="2" marker-end="url(#pArr)"/>
+    <rect x="172.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#a29bfe" stroke-width="1.6"/>
+    <rect x="172.0" y="88" width="132" height="28" rx="11" fill="#a29bfe" opacity="0.18"/>
+    <text x="238.0" y="106" text-anchor="middle" fill="#a29bfe" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">2 · REPRESENTATION</text>
+    <text x="238.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">Primal Sketch Edges</text>
+    <text x="238.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">Homography (UI vs Cam)</text>
+    <text x="238.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">RGB↔X · Marigold IID</text>
+    <line x1="306.0" y1="154.0" x2="318.0" y2="154.0" stroke="#6c7a96" stroke-width="2" marker-end="url(#pArr)"/>
+    <rect x="320.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#feca57" stroke-width="1.6"/>
+    <rect x="320.0" y="88" width="132" height="28" rx="11" fill="#feca57" opacity="0.18"/>
+    <text x="386.0" y="106" text-anchor="middle" fill="#feca57" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">3 · PHYSICS &amp; MATH</text>
+    <text x="386.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">Spring ODE / RK4</text>
+    <text x="386.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">Cubic-Bezier Fit</text>
+    <text x="386.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">Fold · GGX · Shadows</text>
+    <line x1="454.0" y1="154.0" x2="466.0" y2="154.0" stroke="#6c7a96" stroke-width="2" marker-end="url(#pArr)"/>
+    <rect x="468.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#1dd1a1" stroke-width="1.6"/>
+    <rect x="468.0" y="88" width="132" height="28" rx="11" fill="#1dd1a1" opacity="0.18"/>
+    <text x="534.0" y="106" text-anchor="middle" fill="#1dd1a1" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">4 · GENERATION</text>
+    <text x="534.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">Fresh Photo Assets</text>
+    <text x="534.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">Strip Moving Parts</text>
+    <text x="534.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">Three · GSAP · Rust</text>
+    <line x1="602.0" y1="154.0" x2="614.0" y2="154.0" stroke="#6c7a96" stroke-width="2" marker-end="url(#pArr)"/>
+    <rect x="616.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#ff6b6b" stroke-width="1.6"/>
+    <rect x="616.0" y="88" width="132" height="28" rx="11" fill="#ff6b6b" opacity="0.18"/>
+    <text x="682.0" y="106" text-anchor="middle" fill="#ff6b6b" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">5 · VERIFICATION</text>
+    <text x="682.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">SSIM · Edge Error</text>
+    <text x="682.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">FLIP · DISTS Metrics</text>
+    <text x="682.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">320–600px + Feel 1–10</text>
+    <line x1="750.0" y1="154.0" x2="762.0" y2="154.0" stroke="#6c7a96" stroke-width="2" marker-end="url(#pArr)"/>
+    <rect x="764.0" y="88" width="132" height="132" rx="11" fill="#151c29" stroke="#ff9ff3" stroke-width="1.6"/>
+    <rect x="764.0" y="88" width="132" height="28" rx="11" fill="#ff9ff3" opacity="0.18"/>
+    <text x="830.0" y="106" text-anchor="middle" fill="#ff9ff3" font-size="9.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">6 · LEARNING</text>
+    <text x="830.0" y="144" text-anchor="middle" fill="#e6edf6" font-size="10" font-family="system-ui,sans-serif">LESSONS.md Log</text>
+    <text x="830.0" y="168" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">DATA &amp; PRESETS</text>
+    <text x="830.0" y="192" text-anchor="middle" fill="#aeb9cc" font-size="9.5" font-family="system-ui,sans-serif">SKILL.md Upgrade</text>
+    
+  <path d="M 830.0 224 L 830.0 254 L 90.0 254 L 90.0 228" fill="none" stroke="#ff9ff3" stroke-width="1.6" stroke-dasharray="6,5" opacity="0.85" marker-end="url(#loopArr)"/>
+  <rect x="348" y="242" width="224" height="22" rx="11" fill="#181226" stroke="#ff9ff3" stroke-width="1"/>
+  <text x="460" y="257" text-anchor="middle" fill="#ff9ff3" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">Continuous Learning Loop (Next Motion)</text>
+</svg>
