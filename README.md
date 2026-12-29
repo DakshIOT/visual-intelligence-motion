@@ -1,29 +1,63 @@
+<div align="center">
+
 # 👁️ Visual Intelligence Motion
 
-> One step closer to seeing video like a human.
+### One step closer to seeing video like a human
 
-Research memory for replicating UI motion from reference video — built from real mistakes, papers, physics, books and scientists.
+![Research](https://img.shields.io/badge/research-living-blue) ![Motion](https://img.shields.io/badge/motion-physics-purple) ![Vision](https://img.shields.io/badge/vision-intelligence-green)
 
-## Why
-AI samples frames. Humans construct motion: apparent motion, filling-in, prediction, optic flow. Minor discrepancies break feel. Visualization first, code second.
+**AI samples frames. Humans construct motion.**
 
-## Pipeline
-1. Dense native-fps frames + contact sheet
-2. Zoom crops: anchor, notch, icons, edges
-3. Primal sketch: edges/curves (Marr)
-4. Motion-energy heat x-y-t (Adelson & Bergen)
-5. Optical flow + event diff (Gibson, event cameras)
-6. Prediction residual (Rao & Ballard, Friston)
-7. Invariant anchor + spring-mass physics fit
-8. Single-element card+content, no desync
-9. Screenshot diff vs reference: 320/360/430/570/600, open/closed/mid
-10. Human feel test — Daksh judges
+</div>
 
-## Research
-Hoffman *Visual Intelligence* · Gibson *Ecological Approach* · Helmholtz unconscious inference · Marr *Vision* · Adelson-Bergen motion energy · Rao-Ballard predictive coding · Friston free energy · Flow4Agent · animation-video-to-code · motiscope · reverse-engineer-animation · event-based vision
+## 🧠 Why
+Minor discrepancies break feel. Visualization first, code second.
+Humans: apparent motion · filling-in · prediction · optic flow · motion energy
 
-## Living repo
-Every talk, research, mistake and motion updates this repo: LESSONS.md + README. What we used, what failed, what corrected.
+## 🔬 Pipeline
+```mermaid
+flowchart LR
+A[Video] --> B[Dense frames]
+B --> C[Zoom crops]
+C --> D[Edges / primal sketch]
+D --> E[Motion-energy heat]
+E --> F[Optical flow + events]
+F --> G[Prediction residual]
+G --> H[Invariant anchor]
+H --> I[Spring physics]
+I --> J[Screenshot diff]
+J --> K[Human feel test]
+```
 
-## Lessons
-See [LESSONS.md](LESSONS.md)
+## 📊 Data we measure
+| Signal | Tool | Tells us |
+|---|---|---|
+| Frames | ffmpeg native fps | timing, phases |
+| Heat | frame diff | where motion lives |
+| Flow | optical flow | direction + speed |
+| Events | pixel change | edges in motion |
+| Residual | prediction error | surprise / jitter |
+| Spring | stiffness/damping fit | feel |
+
+## 📚 Research
+| Scientist / Book | Idea |
+|---|---|
+| Hoffman — *Visual Intelligence* | vision constructs |
+| Gibson — *Ecological Approach* | optic flow invariants |
+| Helmholtz | unconscious inference |
+| Marr — *Vision* | primal sketch |
+| Adelson & Bergen | motion energy x-y-t |
+| Rao & Ballard | predictive coding |
+| Friston | free energy / surprise |
+| Flow4Agent | optical-flow prior |
+
+Repos/methods: animation-video-to-code · motiscope · reverse-engineer-animation · event-based vision
+
+## 🎯 Experiments
+- Calendar Popover Motion — notch lobe, rummy-card icons, spring 235/25
+- Calendar Roll Motion — paper cylinder, odometer, ~0.7s roll
+
+## 🔁 Living repo
+Every talk, research, mistake and motion updates README + [LESSONS.md](LESSONS.md). What we used, what failed, what corrected.
+
+<div align="center"><b>Visualization is important.</b></div>
