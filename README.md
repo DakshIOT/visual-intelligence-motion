@@ -207,7 +207,7 @@ wasm-pack build --target web -- --features wasm    # browser ESM module
 
 | Experiment | Source | Fitted / Measured Physics | Key Breakthrough | Feel |
 |---|---|---|---|---|
-| **Calendar Popover** | 6s @ 60fps | `235/25` ($\zeta=0.815$) | Notch lobe zoom crops, rummy-card fanned tiles | pending |
+| **Calendar Popover** | 6s @ 60fps (`1080×1080`) | `235/25` ($\zeta=0.815$), ~2px overshoot, jerk `-2.782` | Concave U-lobe notch (`83/53px`), 12 rings on top, delayed fade `p:0.54→0.92`, `Inter` polish | **`9/10` ⭐** |
 | **Calendar Roll** | 5s @ 60fps | `~0.7s` roll → `0.4s` odometer | Strict phase separation, cylinder lip growth, camera zoom separated | pending |
 | **Referral Bonus Split** | 5s @ 60fps | `55/13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s` | Single `p`, fresh photo bills, medallion crossfade, fold + glare + dynamic shadow | pending |
 | **Energy Cards v1 → v2** | 16.8s @ 60fps | GSAP `16.8s`, Three.js `2,600` pts/card, `k=0.042 d=0.845`, `R=0.34W` | Bladeless turbines, truckless depot, 3-stop day→dusk→night, value-change burst | pending |
@@ -248,6 +248,7 @@ visual-intelligence-motion/
 ├── components/
 │   ├── README.md                      # Reusable feel-engine library guide
 │   ├── spring.js                      # DampedSpring (RK4), presets, flick, rubber-band
+│   ├── PopoverNotchCard.js            # 9/10 verified concave notch popover + delayed fade
 │   ├── CurvedFoldCard.js              # Three.js fold + analytic normals + GGX + shadow
 │   ├── LiquidNotchSDF.js              # Infinite-res SDF smin notch/lobe shader
 │   ├── MaterialParticles.js           # Ground-plane particles, morph sort, Canvas2D fallback

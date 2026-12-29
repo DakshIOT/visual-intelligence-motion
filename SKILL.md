@@ -21,7 +21,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
 - [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
-- [components/README.md](components/README.md) — reusable feel engines (`spring.js`, `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
+- [components/README.md](components/README.md) — reusable feel engines (`spring.js`, `PopoverNotchCard.js` [9/10 verified], `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
 - [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
 
 ## End-to-End Execution Protocol
@@ -41,13 +41,13 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - Avoid blind VFI (`RIFE`/`GIMM-VFI`) over crisp UI text — it ghosts typography.
 
 ### 2. Fit Physics, Check Jerk & Write the Dense Motion Spec
-- Fit actual trajectories and check smoothness/jerk instead of guessing:
+- Fit actual trajectories and check smoothness/jerk instead of guessing (use `--auto-phase` for looping/multi-phase clips so `open + close` doesn't corrupt $R^2$):
   ```bash
-  python tools/fit_motion.py <out_dir>/trajectory.csv --col cy
+  python tools/fit_motion.py <out_dir>/trajectory.csv --col cy --auto-phase
   python tools/kinematics_check.py <out_dir>/trajectory.csv --col cy
   ```
 - Fill [templates/motion_spec.template.md](templates/motion_spec.template.md) before coding.
-- Separate phases strictly (e.g., `roll → odometer → rows`). Never overlap chrome swaps with primary motion unless frames prove it.
+- Separate phases strictly (e.g., `roll → odometer → rows`, or delayed content fade `p: 0.54 → 0.92` on expanding cards). Never overlap chrome swaps with primary motion unless frames prove it.
 
 ### 3. Build Assets & Micro-Material Layer
 - **Photographic rule:** If the reference is photographic, generate own photographic assets fresh (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
@@ -57,7 +57,10 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - **Material particles rule:** Values embedded in grass/sand/snow must be rendered as particles of that material with weak spring-home + pointer dispersal + velocity fling, never flat text overlays.
 
 ### 4. Engineer with Reusable Feel Engines & Right Renderer
-- **Prefer plugging into `components/` over rewriting fragile math:** `spring.js`, `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`.
+- **Prefer plugging into `components/` over rewriting fragile math:** `spring.js`, `PopoverNotchCard.js` (`9/10` verified), `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`.
+- **Stacking-context escape rule:** Never trap an active anchor circle, notch pin, or binding ring inside a child `z-index` / `overflow` stacking context — elevate overlays directly under the shared root container.
+- **9.5/10 Visual Polish Rule (never stop at layout/motion):** After timing matches, side-by-side audit **(1) web font family/weight/tracking** (never let Windows fall back to narrow `Segoe UI` when ref is grotesk/`Inter`/`SF Pro`), **(2) icon scale & internal row balance** (`justify-content: space-evenly`, kill dead whitespace), **(3) color temperature/encoding** (warm vs. cool scrims, brand gradients not flat hex), **(4) corner radii & outer shadows**.
+- **Manual scrubber sync rule:** When a debug scrubber moves `p`, sync `spring.position = p; spring.velocity = 0;` and toggle open/close from live `p > 0.5`.
 - Pick renderer by motion physics (see [research/RENDERING_STACK.md](research/RENDERING_STACK.md)):
   - **Three.js + GLSL**: curved paper fold with analytic normals & GGX glare; GPU `Points` particles.
   - **GSAP**: single deterministic master timeline with `window.__motion.seek(t)` for diffing & `timeScale(0.25)` for feel checks.
@@ -68,7 +71,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 
 ### 5. Verify Quantitatively & Visually
 - Capture screenshots at widths **`320 / 360 / 430 / 570 / 600`** across **open / mid / peak / settled** states.
-- Run diff & inspect split/onion-skin/heatmap viewer:
+- Run diff & inspect split/onion-skin/heatmap viewer **using exact matched bounding-box crops** (never let auto-crop grab controls bars or outer shadows):
   ```bash
   python tools/diff_viewer.py <ref_crop.png> <build_shot.png> -o <diff_out>
   ```

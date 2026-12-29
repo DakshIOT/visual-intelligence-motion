@@ -151,7 +151,7 @@ def main() -> None:
     fit_data = None
     fit_err = None
     fit_json = out_dir / "fit_report.json"
-    rc, out, err = run_step([sys.executable, str(here / "fit_motion.py"), str(traj_csv), "--col", args.col, "--json", str(fit_json)])
+    rc, out, err = run_step([sys.executable, str(here / "fit_motion.py"), str(traj_csv), "--col", args.col, "--auto-phase", "--json", str(fit_json)])
     if rc == 0 and fit_json.exists():
         fit_data = json.loads(fit_json.read_text(encoding="utf-8"))
     else:

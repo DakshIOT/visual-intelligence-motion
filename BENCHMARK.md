@@ -26,3 +26,5 @@ Use this rubric on every replication before presenting as "done" or logging `Fee
 - `overflow` — fans/badges/cards clipped at narrow widths (`320–360px`)
 - `doubling` — animated element left baked into background image AND overlaid in code
 - `state-label` — toggle/text reflects target state instead of live progress `p`
+- `stacking` — active anchor circle, notch halo, or ring trapped under a sibling `z-index` stacking context
+- `polish` — font fallback (`Segoe UI` vs `Inter`/SF Pro), dead vertical whitespace, icon scale mismatch, wrong scrim temperature, flat vs. gradient brand marks, or harsh corner radii (the `7/10 → 9/10` gap!)

@@ -30,8 +30,12 @@
 - Secondary stagger / delay per element:
 - Particle params (if applicable): count, basis vectors `u, v`, spring `k`, damping `d`, pointer radius `R`, morph pairing method
 
-## 5. Micro Material Layer (Fold / Glare / Shadow / Color)
+## 5. Micro Material, Typography & Visual Polish Layer (7/10 → 9.5/10!)
 - Asset strategy: photographic generated fresh / vector / procedural — animated parts REMOVED from backgrounds?
+- Font family / weights / tracking (avoid OS fallback like `Segoe UI` if ref is `Inter`/SF Pro):
+- Icon scale, internal row padding balance (zero dead blank bands), corner radii:
+- Color temperature & encoding (warm vs. cool scrim hex/alpha, gradient brand marks, phone drop shadow):
+- Stacking context check: which active anchors/rings must live directly under the root container?
 - Fold / curl / bend geometry: (`d_rest`, `d_flip`, `d_land`, strip count OR GLSL vertex mesh)
 - Glare / raking light: light direction `L`, angle-driven function (NOT time-driven), peak alpha / roughness
 - Contact shadow: offset, scaleX/Y, blur, alpha as function of lift `ℓ`

@@ -231,14 +231,59 @@ def normalize_trajectory(v: np.ndarray) -> tuple[np.ndarray, float, float]:
     return (v - v0) / span, v0, v1
 
 
+def detect_primary_phase(t: np.ndarray, raw: np.ndarray) -> tuple[np.ndarray, np.ndarray, list[float] | None]:
+    """Extract the strongest monotonic single transition segment from a multi-phase / looping clip."""
+    if len(t) < 12:
+        return t, raw, None
+    # Smooth lightly to find the biggest velocity lobe
+    dt = max(float(np.median(np.diff(t))), 1e-4)
+    vel = np.gradient(raw, dt)
+    abs_v = np.abs(vel)
+    peak_i = int(np.argmax(abs_v))
+    peak_v = float(abs_v[peak_i])
+    if peak_v < 1e-6:
+        return t, raw, None
+
+    thresh = peak_v * 0.08
+    # Expand backward & forward while energy stays elevated (same sign preferred or before return)
+    sign = 1.0 if vel[peak_i] >= 0 else -1.0
+    i0 = peak_i
+    while i0 > 0 and (abs_v[i0 - 1] >= thresh or (vel[i0 - 1] * sign > 0)):
+        if vel[i0 - 1] * sign < -peak_v * 0.15:
+            break
+        i0 -= 1
+    i1 = peak_i
+    while i1 < len(t) - 1 and (abs_v[i1 + 1] >= thresh):
+        if vel[i1 + 1] * sign < -peak_v * 0.25:
+            break
+        i1 += 1
+
+    # Add brief quiet padding before onset & after settle for accurate t0 / damping ratio
+    pad_pre = min(i0, 5)
+    pad_post = min(len(t) - 1 - i1, 14)
+    s0 = i0 - pad_pre
+    s1 = i1 + pad_post
+    # Clamp post-padding if motion visibly reverses sharply back toward start
+    for k in range(i1 + 1, s1 + 1):
+        if vel[k] * sign < -peak_v * 0.25:
+            s1 = max(i1, k - 1)
+            break
+
+    if s1 - s0 + 1 < 8 or (s0 == 0 and s1 == len(t) - 1):
+        return t, raw, None
+    return t[s0 : s1 + 1], raw[s0 : s1 + 1], [round(float(t[s0]), 4), round(float(t[s1]), 4)]
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Fit spring and cubic-bezier curves to a trajectory CSV.")
     p.add_argument("csv", type=Path, nargs="?", help="Input CSV with columns t and value/y/cy/x/cx")
     p.add_argument("--col", type=str, default=None, help="Column name to fit")
     p.add_argument("--json", type=Path, default=None, help="Optional output JSON report path")
+    p.add_argument("--auto-phase", action="store_true", help="Auto-slice strongest single transition from a looping/multi-phase clip")
     p.add_argument("--demo", action="store_true", help="Run synthetic recovery demo (popover spring 235/25)")
     args = p.parse_args()
 
+    phase_window = None
     if args.demo:
         t = np.linspace(0.0, 1.2, 73)  # 60fps for 1.2s
         rng = np.random.default_rng(7)
@@ -249,6 +294,8 @@ def main() -> None:
         if args.csv is None:
             p.error("Provide a CSV path or use --demo")
         t, raw, col = load_csv(args.csv, args.col)
+        if args.auto_phase:
+            t, raw, phase_window = detect_primary_phase(t, raw)
         y, v0, v1 = normalize_trajectory(raw)
 
     spring_fit = fit_spring(t, y)
@@ -257,6 +304,7 @@ def main() -> None:
 
     report = {
         "column": col,
+        "phase_window_s": phase_window,
         "start_value": round(v0, 4),
         "end_value": round(v1, 4),
         "samples": len(t),
