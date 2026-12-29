@@ -15,19 +15,7 @@ Minor discrepancies break feel. Visualization first, code second.
 Humans: apparent motion · filling-in · prediction · optic flow · motion energy
 
 ## 🔬 Pipeline
-```mermaid
-flowchart LR
-A[Video] --> B[Dense frames]
-B --> C[Zoom crops]
-C --> D[Edges / primal sketch]
-D --> E[Motion-energy heat]
-E --> F[Optical flow + events]
-F --> G[Prediction residual]
-G --> H[Invariant anchor]
-H --> I[Spring physics]
-I --> J[Screenshot diff]
-J --> K[Human feel test]
-```
+**Video → Frames → Zoom crops → Edges → Motion heat → Flow → Residual → Anchor → Spring → Diff → Feel test**
 
 ## 📊 Data we measure
 | Signal | Tool | Tells us |
