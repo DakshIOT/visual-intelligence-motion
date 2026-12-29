@@ -9,6 +9,8 @@ description: Reverse-engineer and build faithful UI, 3D, particle, and micro-int
 
 An agentic perception-to-code system built on one rule: **AI samples frames; humans construct motion.** Minor discrepancies in material, shading, sequencing, or curve shape break feel instantly.
 
+**Goal (model-agnostic gap bridge):** Don't rely on a frontier model squinting at raw frames to guess feel. Run the unified pipeline first so **any coding model** receives a measured `MOTION_BRIEF.md`, kymographs, fitted physics, jerk smoothness, asset rules, and diff tools before writing a single line of code.
+
 ## Mandatory Pre-Read Map
 - [ARCHITECTURE.md](ARCHITECTURE.md) — 6-layer perception → physics → rendering → verification hierarchy
 - [LESSONS.md](LESSONS.md) — dated post-mortems & hard rules (NEVER repeat a logged mistake)
@@ -26,11 +28,11 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 ### 1. Perceive & Measure (Never Guess)
 - State frame-sampling limits honestly; **never claim fluid video watching**.
 - Distinguish methods we *apply conceptually* from tools actually *installed & executed*.
-- Run CPU analysis first:
+- Run the **one-command unified pipeline** first (runs `analyze_motion.py` + `fit_motion.py` + `kinematics_check.py` → emits **`MOTION_BRIEF.md`**):
   ```bash
-  python tools/analyze_motion.py <reference.mp4> -o <out_dir> --slice-x 0.5 --slice-y 0.5
+  python tools/run_pipeline.py <reference.mp4> -o <out_dir> --slice-x 0.5 --slice-y 0.5
   ```
-- Inspect:
+- Read `<out_dir>/MOTION_BRIEF.md` before coding, and inspect:
   1. `kymograph_yt.png` / `kymograph_xt.png` — read easing, overshoot, stagger, and lip growth directly from pixel curves.
   2. `motion_energy.csv` & `telemetry.json` — separate holds, camera zoom, primary motion, secondary motion, and settle.
   3. `contact_sheet.png`, `motion_heat.png`, `flow_peak.png`, `flow_divergence.png`, `flow_curl.png`, and `edges_*.png` — verify anchors, flow type (`rigid_translation` / `radial_expand_zoom_or_pop` / `rotational_swirl_or_tilt` / `mixed_or_fluid_field`), notch/badge geometry, and z-order.

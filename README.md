@@ -170,24 +170,21 @@ Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_
 
 ## ⚡ Quick Start
 
-### 1. Python Phase-1 Toolkit (CPU-only, zero GPU needed)
+### 1. Python Phase-1 Toolkit (One-Command Brief — CPU-only, zero GPU needed)
 
 ```bash
 pip install -r tools/requirements.txt
 
-# 1. Extract kymographs, motion heat, peak flow (speed/div/curl/coherence), edges, contact sheet & trajectory
+# FASTEST: one command -> kymographs + flow/div/curl + spring/bezier fit + jerk + MOTION_BRIEF.md
+python tools/run_pipeline.py reference.mp4 -o out/ref
+
+# Hand out/ref/MOTION_BRIEF.md + kymograph_yt.png + contact_sheet.png + motion_heat.png
+# to ANY coding model before it writes code!
+
+# Or run individual steps manually:
 python tools/analyze_motion.py reference.mp4 -o out/ref --slice-x 0.5 --slice-y 0.5
-
-# 2. Recover exact spring (k, c, ζ, ω_n, PO%, T_s) & CSS cubic-bezier(...)
 python tools/fit_motion.py out/ref/trajectory.csv --col cy
-
-# 3. Check velocity, acceleration, jerk & Minimum-Jerk smoothness
 python tools/kinematics_check.py out/ref/trajectory.csv --col cy
-# Or run built-in demos:
-python tools/fit_motion.py --demo
-python tools/kinematics_check.py --demo
-
-# 4. Quantitatively diff & inspect reference vs. build (Split Wipe / Onion Skin / Heatmap)
 python tools/diff_viewer.py ref_frame.png build_frame.png -o out/diff
 ```
 
@@ -250,6 +247,7 @@ visual-intelligence-motion/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
 ├── tools/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
+│   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md
 │   ├── analyze_motion.py              # Kymographs, heat, flow/div/curl, edges, CSV
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
 │   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
