@@ -16,3 +16,9 @@ Ideas: Gibson optic flow invariants/tau; Helmholtz unconscious inference; Marr p
 
 ## Roadmap
 Deep net analysis first, implement what works, log mistakes, learn, repeat. Also: dataset of motions, benchmark diff score, spring library, app animation presets, failure taxonomy, human feel rating.
+
+## Referral bonus split (2026-12-29, motion-test3 frames, 10fps extracts of 5s/60fps)
+Motion-energy heat: hold 0-0.4s (heat<0.3), untilt 0.5-0.9s (2.3-4.7), flip+split peak 1.0-1.7s (5.8-9.8), settle 1.8-2.3s, hold 2.4-3.6s (heat~0), reverse merge 3.7-4.7s, settle $40 tilted -2deg.
+Phases: $40 tilted -2deg -> untilt -> rotateX flip to edge-on arc ~1.1s (headline crossfades $40 to share / $20 each at edge-on) -> two $20 stacked compressed -> expand -> fan apart (left -9deg/down, right +8deg) -> portraits fade in replacing $ ovals (YOUR REWARD man left, THEIR REWARD woman right) ~1.8s -> settle. Reverse is exact inverse: portraits out, fan closes, flip, headline back.
+Rule: single progress p driven by one spring, all phases as p-segments, gives correct reverse order for free. Headline morph at flip edge-on, not before/after.
+Build diff (referral-bonus-motion artifact): v1 fan too wide (bills bled off phone edges, left portrait hidden behind front bill) -> pair width 76%->65%, fan offset +-21%->+-17%, left portrait moved to bill left edge so YOUR REWARD face fully visible like ref. Toggle label must follow actual progress p, not target, or it contradicts visible state mid-autoplay (audit capture caught it). Portraits illustrated SVG, not photo like ref - known gap. Verified settled/mid via probe mobile 390 + desktop; 320/360/570/600 not screenshot-verified (no local browser, probe fixed viewports) - layout is fluid % + 430px cap.
