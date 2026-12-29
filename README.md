@@ -49,3 +49,6 @@ Repos/methods: animation-video-to-code · motiscope · reverse-engineer-animatio
 Every talk, research, mistake and motion updates README + [LESSONS.md](LESSONS.md). What we used, what failed, what corrected.
 
 <div align="center"><b>Visualization is important.</b></div>
+
+## One Flow
+Video -> dense frames -> RIFE slow-mo -> RAFT/SEA-RAFT flow heat -> Flow4Agent motion tokens -> edges/primal sketch -> prediction residual -> invariant anchor -> spring fit -> build single-element -> screenshot diff -> Daksh feel -> lessons/repo/skill update -> repeat
