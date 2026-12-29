@@ -1,7 +1,7 @@
 # Dataset
 | Motion | Source | Spring/Timing | Key Tech / Notes | Feel |
 |---|---|---|---|---|
-| Calendar Popover | video 6s 60fps | `235/25` ($\zeta=0.815$) | notch lobe, rummy-card icons | pending |
+| Calendar Popover | video 6s 60fps (`1080×1080`) | `235/25` ($\zeta=0.815$), ~2px overshoot (`0.33-0.82%`), jerk `-2.782`, delayed content fade `p:0.54->0.92` | concave U-lobe notch (`83/53px`), 12 rings on top, today-23 handoff, `Inter` v2 polish | `7/10` (v1; v2 polishing font/space/color/size) |
 | Calendar Roll | video 5s 60fps | `~0.7s` roll, then odometer `0.4s` | paper cylinder lip, single-step odometer, camera zoom separated | pending |
 | Referral Bonus Split | video 5s 60fps | `k=55, c=13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s`, portrait `1.8s` | photographic assets, medallion crossfade, fold + glare + lift shadow | pending |
 | Energy Cards (particle grass) | video 16.8s 60fps (`motion-test4`, 84 @5fps) | stagger `0.55s`/card, night `6.8–8.6s`, charge `9.4–12.6s`, truck `13.3–14.7s`, loop `16.8s` | v1 canvas particles + generated assets | pending |
