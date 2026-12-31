@@ -185,6 +185,55 @@ def main() -> None:
         a_detail = f"photo->{da1['strategy']}({len(da1['generate_with_image_model'])}), ascii->{da2['strategy']}"
     record(check("asset_planner.py (hybrid routing)", a_ok, a_detail))
 
+    # 5g. scene_blueprint.py --demo (closed-form keyframes + camera model + QA gates)
+    ok_bp, out_bp = run([sys.executable, "tools/scene_blueprint.py", "--demo"])
+    bp_ok = False
+    bp_detail = ""
+    if ok_bp:
+        dbp = json.loads(out_bp)
+        kfs = dbp.get("motion_curve", {}).get("closed_form_keyframes", [])
+        bp_ok = (len(kfs) == 11) and (abs(kfs[0]["value"]) < 1e-4) and (kfs[-1]["value"] > 0.95) and bool(dbp.get("qa_gates", {}).get("require_startup_canvas_resize_check"))
+        bp_detail = f"keyframes={len(kfs)}, end={kfs[-1]['value'] if kfs else None}"
+    record(check("scene_blueprint.py --demo", bp_ok, bp_detail))
+
+    # 5h. capture_and_diff.py --manifest (deterministic responsive capture matrix)
+    ok_cp, out_cp = run([sys.executable, "tools/capture_and_diff.py", "--manifest"])
+    cp_ok = False
+    cp_detail = ""
+    if ok_cp:
+        dcp = json.loads(out_cp)
+        cp_ok = dcp["total_captures"] == 30 and len(dcp["assertions"]) >= 4
+        cp_detail = f"captures={dcp['total_captures']}, playwright={dcp['playwright_available']}"
+    record(check("capture_and_diff.py --manifest", cp_ok, cp_detail))
+
+    # 5i. analyze_motion.py camera zoom + hard shot-cut detection (real synthetic frames)
+    cam_cut_code = r"""
+import json, sys, cv2, numpy as np
+sys.path.insert(0, 'tools')
+from analyze_motion import detect_shot_cuts, estimate_camera_motion
+rng = np.random.default_rng(7)
+tex = rng.integers(30, 225, (180, 240, 3), dtype=np.uint8)
+tex = cv2.GaussianBlur(tex, (3, 3), 0)
+# Camera zoom clip (1.0 -> 1.18x)
+zframes = []
+for s in [1.0, 1.06, 1.12, 1.18]:
+    M = cv2.getRotationMatrix2D((120, 90), 0, s)
+    zframes.append(cv2.warpAffine(tex, M, (240, 180)))
+cam = estimate_camera_motion(zframes)
+# Hard cut clip (blue/warm texture -> solid dark green)
+cframes = [tex.copy() for _ in range(5)] + [np.full((180, 240, 3), (20, 120, 20), dtype=np.uint8) for _ in range(5)]
+cuts = detect_shot_cuts(cframes, 30.0)
+print(json.dumps({"cam": cam["camera_vs_ui_hint"], "zoom": cam["zoom_ratio"], "cuts": len(cuts["cuts"]), "shots": len(cuts["shots"])}))
+"""
+    ok_cc, out_cc = run([sys.executable, "-c", cam_cut_code])
+    cc_ok = False
+    cc_detail = ""
+    if ok_cc:
+        dcc = json.loads(out_cc)
+        cc_ok = (dcc["cam"] == "camera_zoom") and (dcc["zoom"] > 1.10) and (dcc["cuts"] == 1) and (dcc["shots"] == 2)
+        cc_detail = f"cam={dcc['cam']} ({dcc['zoom']}x), cuts={dcc['cuts']}, shots={dcc['shots']}"
+    record(check("analyze_motion (camera zoom + shot cuts)", cc_ok, cc_detail))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -256,7 +305,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

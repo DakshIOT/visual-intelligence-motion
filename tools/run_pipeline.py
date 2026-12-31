@@ -25,6 +25,8 @@ from pathlib import Path
 from engine_registry import match_engines
 from stack_selector import select_stack
 from asset_planner import plan_assets
+from scene_blueprint import build_blueprint
+from capture_and_diff import build_capture_manifest
 
 
 def run_step(cmd: list[str]) -> tuple[int, str, str]:
@@ -45,6 +47,8 @@ def format_brief(
     asset_plan: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
+    cam = telemetry.get("camera_motion", {})
+    shots = telemetry.get("shot_analysis", {})
     integrity = telemetry.get("frame_integrity", {})
     integrity_line = (
         f"⚠️ **Frame integrity warning:** {integrity['warning']}"
@@ -164,6 +168,8 @@ def format_brief(
 - **Direction coherence [0..1]:** `{flow.get('direction_coherence', 'n/a')}` *(~1.0 = rigid translation; low = expand/swirl/scatter)*
 - **Mean |divergence| / |curl|:** `{flow.get('mean_abs_divergence', 'n/a')}` / `{flow.get('mean_abs_curl', 'n/a')}`
 - **Mean / max speed (px/frame):** `{flow.get('mean_speed_px_frame', 'n/a')}` / `{flow.get('max_speed_px_frame', 'n/a')}`
+- **Camera vs. UI separation:** `{cam.get('camera_vs_ui_hint', 'n/a')}` (zoom `{cam.get('zoom_ratio', 1.0)}×`, pan `{cam.get('pan_px', [0, 0])} px`, rot `{cam.get('rotation_deg', 0)}°`, skew `{cam.get('perspective_skew', 0)}`)
+- **Shot cuts detected:** `{len(shots.get('cuts', []))}` cut(s) across `{len(shots.get('shots', [])) or 1}` shot(s)
 
 ## 4. Detected Phase Timeline
 | # | Kind | Start | End | Duration | Max Energy |
@@ -278,11 +284,21 @@ def main() -> None:
     # Step 7: Hybrid asset plan (image model vs. vector icons vs. strictly code)
     asset_plan = plan_assets(motion_desc=query_hint, tokens=tok_data)
 
+    # Step 8: Emit deterministic machine-readable motion_blueprint.json + capture_plan.json
+    blueprint = build_blueprint(args.video.name, telemetry, fit_data, kin_data, tok_data, engine_match, stack_rec, asset_plan)
+    bp_path = out_dir / "motion_blueprint.json"
+    bp_path.write_text(json.dumps(blueprint, indent=2), encoding="utf-8")
+
+    cap_manifest = build_capture_manifest(url="http://localhost:8080/")
+    cap_path = out_dir / "capture_plan.json"
+    cap_path.write_text(json.dumps(cap_manifest, indent=2), encoding="utf-8")
+
     brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec, asset_plan)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 
     print(f"Pipeline complete: {brief_path}")
+    print(f"Blueprint: {bp_path} | Capture plan: {cap_path}")
     print(f"Give MOTION_BRIEF.md + kymograph_yt.png + contact_sheet.png + motion_heat.png to ANY coding model.")
 
 

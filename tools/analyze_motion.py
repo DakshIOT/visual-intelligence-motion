@@ -328,6 +328,155 @@ def check_frame_integrity(grays: list[np.ndarray], energies: np.ndarray) -> dict
     }
 
 
+def detect_shot_cuts(frames: list[np.ndarray], eff_fps: float, corr_thresh: float = 0.72, luma_thresh: float = 28.0) -> dict:
+    """Detect hard scene/shot cuts using HSV histogram correlation + mean luminance jump."""
+    n = len(frames)
+    if n < 2:
+        return {"cuts": [], "shots": [{"shot": 1, "start_frame": 0, "end_frame": max(0, n - 1), "start_s": 0.0, "end_s": 0.0}]}
+
+    hists = []
+    lumas = []
+    for f in frames:
+        hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)
+        hist = cv2.calcHist([hsv], [0, 1], None, [32, 32], [0, 180, 0, 256])
+        cv2.normalize(hist, hist)
+        hists.append(hist)
+        lumas.append(float(np.mean(hsv[..., 2])))
+
+    cuts = []
+    for i in range(1, n):
+        corr = float(cv2.compareHist(hists[i - 1], hists[i], cv2.HISTCMP_CORREL))
+        luma_jump = abs(lumas[i] - lumas[i - 1])
+        if corr < corr_thresh or luma_jump > luma_thresh:
+            # Debounce cuts closer than 6 frames
+            if not cuts or (i - cuts[-1]["frame"]) >= 6:
+                cuts.append({
+                    "frame": i,
+                    "t_s": round(i / eff_fps, 4),
+                    "hist_corr": round(corr, 4),
+                    "luma_jump": round(luma_jump, 2),
+                })
+
+    shots = []
+    start = 0
+    for idx, c in enumerate(cuts):
+        shots.append({
+            "shot": idx + 1,
+            "start_frame": start,
+            "end_frame": c["frame"] - 1,
+            "start_s": round(start / eff_fps, 4),
+            "end_s": round((c["frame"] - 1) / eff_fps, 4),
+        })
+        start = c["frame"]
+    shots.append({
+        "shot": len(cuts) + 1,
+        "start_frame": start,
+        "end_frame": n - 1,
+        "start_s": round(start / eff_fps, 4),
+        "end_s": round((n - 1) / eff_fps, 4),
+    })
+    return {"cuts": cuts, "shots": shots}
+
+
+def estimate_camera_motion(frames: list[np.ndarray]) -> dict:
+    """Separate global camera pan/zoom/rotation/perspective skew from local UI motion via ORB + RANSAC.
+
+    Samples frames across the clip against the first frame (and peak span) to avoid mistaking
+    a camera push-in or pan for an expanding/translating UI element.
+    """
+    n = len(frames)
+    if n < 2:
+        return {"camera_vs_ui_hint": "static_camera", "zoom_ratio": 1.0, "pan_px": [0.0, 0.0], "rotation_deg": 0.0, "perspective_skew": 0.0, "inlier_ratio": 0.0, "samples": 0}
+
+    orb = cv2.ORB_create(nfeatures=800)
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+    g0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
+    kp0, des0 = orb.detectAndCompute(g0, None)
+    if des0 is None or len(kp0) < 8:
+        return {"camera_vs_ui_hint": "insufficient_texture", "zoom_ratio": 1.0, "pan_px": [0.0, 0.0], "rotation_deg": 0.0, "perspective_skew": 0.0, "inlier_ratio": 0.0, "samples": 0}
+
+    # Check up to 8 evenly spaced frames against frame 0
+    idxs = np.unique(np.linspace(1, n - 1, min(8, n - 1), dtype=int))
+    best_zoom = 1.0
+    best_pan = [0.0, 0.0]
+    best_rot = 0.0
+    best_skew = 0.0
+    best_inlier = 0.0
+    valid_samples = 0
+
+    for fi in idxs:
+        gi = cv2.cvtColor(frames[int(fi)], cv2.COLOR_BGR2GRAY)
+        kpi, desi = orb.detectAndCompute(gi, None)
+        if desi is None or len(kpi) < 8:
+            continue
+        matches = bf.match(des0, desi)
+        if len(matches) < 8:
+            continue
+        matches = sorted(matches, key=lambda m: m.distance)[:160]
+        src = np.float32([kp0[m.queryIdx].pt for m in matches])
+        dst = np.float32([kpi[m.trainIdx].pt for m in matches])
+
+        M, inliers = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
+        if M is None or inliers is None:
+            continue
+        inlier_ratio = float(np.mean(inliers))
+        if inlier_ratio < 0.35:
+            continue
+        valid_samples += 1
+
+        sx = float(np.hypot(M[0, 0], M[1, 0]))
+        sy = float(np.hypot(M[0, 1], M[1, 1]))
+        zoom = 0.5 * (sx + sy)
+        rot_deg = float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
+        # Measure pan at the frame CENTER (not corner 0,0) so centered zooms report ~0 pan!
+        h0, w0 = g0.shape[:2]
+        fc = np.array([w0 * 0.5, h0 * 0.5, 1.0], dtype=np.float64)
+        fc_dst = M @ fc
+        tx, ty = float(fc_dst[0] - fc[0]), float(fc_dst[1] - fc[1])
+
+        H, h_inl = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
+        skew = 0.0
+        if H is not None and h_inl is not None and abs(float(H[2, 2])) > 1e-6:
+            skew = float(np.hypot(H[2, 0] / H[2, 2], H[2, 1] / H[2, 2]))
+
+        if abs(zoom - 1.0) + np.hypot(tx, ty) / 500.0 >= abs(best_zoom - 1.0) + np.hypot(*best_pan) / 500.0:
+            best_zoom = zoom
+            best_pan = [tx, ty]
+            best_rot = rot_deg
+            best_skew = skew
+            best_inlier = inlier_ratio
+
+    pan_mag = float(np.hypot(*best_pan))
+    zoom_delta = abs(best_zoom - 1.0)
+    has_zoom = zoom_delta > 0.04 and best_inlier >= 0.55
+    has_pan = pan_mag > 10.0 and best_inlier >= 0.55
+    has_rot = abs(best_rot) > 2.5 and best_inlier >= 0.55
+
+    if has_zoom and has_pan:
+        hint = "camera_pan_and_zoom"
+    elif has_zoom:
+        hint = "camera_zoom"
+    elif has_pan:
+        hint = "camera_pan"
+    elif has_rot:
+        hint = "camera_tilt_or_roll"
+    elif valid_samples == 0:
+        hint = "local_ui_or_low_background_match"
+    else:
+        hint = "static_camera"
+
+    return {
+        "camera_vs_ui_hint": hint,
+        "zoom_ratio": round(best_zoom, 4),
+        "pan_px": [round(best_pan[0], 2), round(best_pan[1], 2)],
+        "rotation_deg": round(best_rot, 3),
+        "perspective_skew": round(best_skew, 6),
+        "inlier_ratio": round(best_inlier, 4),
+        "samples": valid_samples,
+        "method": "ORB + RANSAC partial-affine & homography vs frame 0",
+    }
+
+
 def main() -> None:
     args = parse_args()
     out_dir = args.out
@@ -362,6 +511,8 @@ def main() -> None:
 
     phases = detect_phases(energies_arr, eff_fps)
     integrity = check_frame_integrity(grays, energies_arr)
+    shots_info = detect_shot_cuts(frames, eff_fps)
+    camera_info = estimate_camera_motion(frames)
 
     # Save energy CSV
     with (out_dir / "motion_energy.csv").open("w", newline="", encoding="utf-8") as fp:
@@ -401,6 +552,8 @@ def main() -> None:
         "mean_energy": round(float(np.mean(energies_arr)), 5) if energies_arr.size else 0.0,
         "mean_3frame_energy": round(float(np.mean(energies_3f_arr)), 5) if energies_3f_arr.size else 0.0,
         "frame_integrity": integrity,
+        "camera_motion": camera_info,
+        "shot_analysis": shots_info,
         "flow_field": flow_stats,
         "phases": phases,
         "trajectory": traj_info,
