@@ -36,7 +36,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - Read `<out_dir>/MOTION_BRIEF.md` before coding, and inspect:
   1. `kymograph_yt.png` / `kymograph_xt.png` — read easing, overshoot, stagger, and lip growth directly from pixel curves.
   2. `motion_energy.csv` & `telemetry.json` — separate holds, camera zoom, primary motion, secondary motion, and settle.
-  3. `contact_sheet.png`, `motion_heat.png`, `flow_peak.png`, `flow_divergence.png`, `flow_curl.png`, and `edges_*.png` — verify anchors, flow type (`rigid_translation` / `radial_expand_zoom_or_pop` / `rotational_swirl_or_tilt` / `mixed_or_fluid_field`), notch/badge geometry, and z-order.
+  3. `contact_sheet.png`, `motion_heat.png`, `motion_heat_3frame.png`, `flow_peak.png`, `flow_divergence.png`, `flow_curl.png`, and `edges_*.png` — check **`frame_integrity`** warnings (duplicate/VFI-blended frames) in `MOTION_BRIEF.md`, verify anchors, flow type (`rigid_translation` / `radial_expand_zoom_or_pop` / `rotational_swirl_or_tilt` / `mixed_or_fluid_field`), notch/badge geometry, and z-order.
 - When GPU/HF tools are available: use **`CoTracker3` / `AllTracker`** for long-range trajectories (center vs. corner lag on flips!), **`SAM 2/3` + background homography** to separate camera motion from UI motion, **`SEA-RAFT`** for dense particle/fluid flow, and **`RGB↔X` / `Marigold IID`** for albedo vs. glare/shadow residuals.
 - Avoid blind VFI (`RIFE`/`GIMM-VFI`) over crisp UI text — it ghosts typography.
 

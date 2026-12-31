@@ -95,4 +95,30 @@ Raw pixel MSE/L2 and PSNR punish harmless sub-pixel AA shifts while missing perc
 - **[WORLD_MODELS_AND_JEPA.md](WORLD_MODELS_AND_JEPA.md)** — **V-JEPA 2** (Meta AI, latent prediction, `V-JEPA 2-AC`, `IntPhys 2`, `CausalVQA`).
 - **[DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md](DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md)** — **Kolmogorov complexity / MDL**, **DreamCoder**, **Mitsuba 3 (`Dr.Jit`)**, **nvdiffrast**, **Taichi**, **SDFs (`smin`)**, plus working proof [tools/inverse_shader_demo.py](../tools/inverse_shader_demo.py).
 
+## 9. Daksh's Literature Review Batch (Dec 2026 — 10 Unique Sources + PDF)
+
+### Tier 1 — Direct Architectural Validation & High-Impact Upgrades
+| Source | Key Finding | Direct Integration in This Repo |
+|---|---|---|
+| **ZeroFrame v1.0** — UPM / GING (`servicios-ging.dit.upm.es/verba/zeroframe/`) | Random `Bernoulli(0.5)` noise frames where single frames carry **0 bits** of info ($I(F_t; Y)=0$); hidden shapes/words/counts exist *only* across consecutive frames ($I(F_t, F_{t+1}; Y)>0$). Humans score **~99%**, passive AI/VLMs score **12.5%–22.5%**. | Scientific proof of why static screenshots fail. Implemented **[tools/zeroframe_test.py](../tools/zeroframe_test.py)** to verify our motion engine detects hidden motion-only shapes where single frames fail. |
+| ***"Toward AI that understands how videos unfold"*** — *Machine Intelligence Research* (July 8, 2026; Copenhagen, Nankai, EPFL) | True video understanding must fuse **(1) physical structure & motion measurement** (depth, point tracking, segmentation, camera movement) + **(2) semantic/temporal reasoning** (occlusion, permanence, anticipation) via modular, sequence, or hybrid architectures. | Validates our modular hybrid design (Python physics/tracking brain + semantic LLM coder + reusable engines). Highlights camera separation + occlusion tracking as top Phase-2 priorities. |
+| **Motion Prompting** — CVPR / Google DeepMind (via Voxel51) | Text can't describe exact speed, easing, or arcs; conditioning on **sparse or dense point-track trajectories** enables universal motion control, motion transfer, and emergent physics. | Reversed as our universal intermediate language: extract exact trajectories (`t, x, y, visibility`) + fitted springs/curves into `MOTION_BRIEF.md`. |
+
+### Tier 2 — Practical Computer-Vision & Data-Quality Upgrades
+| Source | Key Finding | Direct Integration in This Repo |
+|---|---|---|
+| **Three-Frame Differencing + CNN** — Biswas et al. (2023) | Classical 2-frame differencing leaves ghost/vacated-hole trails; **3-frame differencing** (`|I_t - I_{t-1}| ∩ |I_{t+1} - I_t|`) isolates true current-frame moving silhouettes cleanly. | Added directly to **[tools/analyze_motion.py](../tools/analyze_motion.py)** (`motion_heat_3frame.png`, `mean_3frame_energy`). |
+| ***"The Motion Picture"*** — *Ecology & Evolution* (PMC12364559) | Explicit movement signals (especially **frame differencing**) give huge gains on **small/low-data cases**, while mattering less past >400 examples/class. | Explains why explicit diffs/kymographs/flow are essential for **1-video UI replication**. |
+| **Detecting Interpolated Video Frames (CNN + SVM)** — Abbas & Naser, *TJER* Vol. 22 Iss. 2 (2025) | Detects manipulated / **interpolated** synthetic in-between frames via preprocessing + spatial features. | Inspired our lightweight **`frame_integrity`** duplicate/suspected-VFI warning gate in **[tools/analyze_motion.py](../tools/analyze_motion.py)** & `MOTION_BRIEF.md` (warns before fitting springs to fake/duplicated frames!). |
+
+### Tier 3 — Background Context & Adjacent Domains
+| Source | Key Takeaway | Role in Repo |
+|---|---|---|
+| **NVIDIA Technical Blog (2018)** — UC Berkeley RL Motion Imitation (*DeepMimic*) | Pose → mocap → **RL control policy** so simulated bodies physically recover instead of replaying frozen keyframes. | Philosophical alignment with *"recover the governing law, not the path"* (future ragdoll/physics rigs). |
+| **Google Cloud Blog (2018)** — *"AI in Motion" (Part I)* | Clean **see → understand → react** split (heavy training offline, tiny fast runtime on edge). | Mirrors our **Python brain offline → tiny JS/WASM runtime in the app**. |
+| **IJRASET** — AI-Driven Motion Detection & Analytics | Standard CCTV recipe (`MOG2/KNN → YOLO → DeepSORT`). | Minor note: `MOG2` is an optional fallback to temporal-median subtraction. |
+| **NasiLemakTech** — How AI Video Generators Work | Accessible recap of latent diffusion, temporal consistency, and velocity conditioning. | Consistent with [HOW_VIDEO_MODELS_WORK.md](HOW_VIDEO_MODELS_WORK.md). |
+| **Attached PDF** — Valcheva, Kalushkov & Shipkovenski (*BRAIN*, April 2025) *(note: file was misnamed as the TJER interpolation paper)* | Survey of 3D **character/human** MoCap & synthesis tools (`Rokoko`, `Plask`, `DeepMotion`, `Move.AI`, `RADiCAL`, `Wonder Studio`, `PIFuHD`, `Rodin/Clay`, `Meshy`, `Mixamo`, `AccuRig`); reminds us raw captures need **filtering + structural joint constraints**. | Out of scope for flat UI cards; bookmarked if we ever tackle 3D character/avatar animation. |
+| **Agent-Native Rust Engines** — *Sculta* (Forma), *Bob*, *Rust3D* | Tiny zero-dep pure-Rust single binaries compiling to **CLI + WASM + MCP** so AI agents can manipulate 3D/physics deterministically without 2 GB venvs. | Blueprint for graduating proven `9/10` math into **`rust/vim-physics/`** ("Motion Bob / Sculta") while keeping Python for AI/vision research. |
+
 > **Honesty rule:** Always distinguish papers/repos we *study and apply mathematically* from tools actually *installed and executed* in the current environment.

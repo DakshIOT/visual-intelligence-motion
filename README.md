@@ -256,10 +256,11 @@ visual-intelligence-motion/
 ├── tools/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
 │   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md
-│   ├── analyze_motion.py              # Kymographs, heat, flow/div/curl, edges, CSV
+│   ├── analyze_motion.py              # Kymographs, 2f/3f heat, flow/div/curl, VFI gate, CSV
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
 │   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
 │   ├── inverse_shader_demo.py         # Pixel → spring/fold/GGX/light recovery proof
+│   ├── zeroframe_test.py              # ZeroFrame-style motion-only sanity benchmark
 │   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
 └── rust/vim-physics/
     ├── Cargo.toml                     # Zero-dep core + optional `wasm` feature

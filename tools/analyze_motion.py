@@ -281,6 +281,53 @@ def track_trajectory(
     return {"roi": [rx, ry, rw, rh], "method": method, "csv": str(out_csv), "samples": len(rows)}
 
 
+def check_frame_integrity(grays: list[np.ndarray], energies: np.ndarray) -> dict:
+    """Lightweight input-quality gate (inspired by Abbas & Naser, TJER 2025).
+
+    Flags duplicated frames (near-zero consecutive diff) and suspected VFI/blended frames
+    (periodic local dips in Laplacian sharpness between sharper neighboring frames).
+    Does NOT replace a trained CNN forensic detector — reports simple measurable heuristics honestly.
+    """
+    n = len(grays)
+    if n < 4:
+        return {"duplicate_frames": 0, "duplicate_ratio": 0.0, "suspected_vfi_frames": 0, "suspected_vfi_ratio": 0.0, "warning": None}
+
+    dup_count = int(np.sum(energies < 0.05))
+    dup_ratio = dup_count / max(len(energies), 1)
+
+    sharpness = np.array([float(cv2.Laplacian(g, cv2.CV_32F).var()) for g in grays], dtype=np.float32)
+    # Moving-frame sharpness dip: sharper neighbors on both sides by >12% while frame itself is moving
+    vfi_sus = 0
+    for i in range(1, n - 1):
+        if energies[i - 1] > 0.4 and energies[i] > 0.4:
+            neigh_mean = 0.5 * (sharpness[i - 1] + sharpness[i + 1])
+            if neigh_mean > 1.0 and sharpness[i] < neigh_mean * 0.88:
+                vfi_sus += 1
+    vfi_ratio = vfi_sus / max(n - 2, 1)
+
+    # Ignore normal "hold" stretches when warning about duplicates: only flag alternating/repeated during active clips
+    active_dups = 0
+    for i in range(1, len(energies) - 1):
+        if energies[i] < 0.05 and (energies[i - 1] > 0.4 or energies[i + 1] > 0.4):
+            active_dups += 1
+
+    warnings = []
+    if active_dups >= 3:
+        warnings.append(f"{active_dups} duplicate frames inside active motion (possible low-fps clip padded to 60fps)")
+    if vfi_ratio > 0.12:
+        warnings.append(f"suspected blended/VFI frames ({vfi_ratio*100:.1f}% sharp-dip ratio) — verify curves on native source")
+
+    return {
+        "duplicate_frames": dup_count,
+        "active_duplicate_frames": active_dups,
+        "duplicate_ratio": round(float(dup_ratio), 4),
+        "suspected_vfi_frames": vfi_sus,
+        "suspected_vfi_ratio": round(float(vfi_ratio), 4),
+        "method": "heuristic (near-zero diff + Laplacian sharpness dip; not a trained CNN)",
+        "warning": "; ".join(warnings) if warnings else None,
+    }
+
+
 def main() -> None:
     args = parse_args()
     out_dir = args.out
@@ -291,18 +338,30 @@ def main() -> None:
 
     grays = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
     energies = []
+    energies_3f = []
     heat_acc = np.zeros_like(grays[0], dtype=np.float32)
+    heat_3f_acc = np.zeros_like(grays[0], dtype=np.float32)
 
     for i in range(1, len(grays)):
         diff = np.abs(grays[i] - grays[i - 1])
         energies.append(float(np.mean(diff)))
         heat_acc += diff
 
+    # Three-frame differencing (Biswas et al., 2023): suppresses ghost / vacated-hole trails
+    for i in range(1, len(grays) - 1):
+        d_prev = np.abs(grays[i] - grays[i - 1])
+        d_next = np.abs(grays[i + 1] - grays[i])
+        d3 = np.minimum(d_prev, d_next)
+        energies_3f.append(float(np.mean(d3)))
+        heat_3f_acc += d3
+
     energies_arr = np.array(energies, dtype=np.float32)
+    energies_3f_arr = np.array(energies_3f, dtype=np.float32)
     residual_arr = np.abs(np.diff(energies_arr, prepend=energies_arr[0])) if energies_arr.size else np.array([])
     peak_idx = int(np.argmax(energies_arr)) + 1 if energies_arr.size else 0
 
     phases = detect_phases(energies_arr, eff_fps)
+    integrity = check_frame_integrity(grays, energies_arr)
 
     # Save energy CSV
     with (out_dir / "motion_energy.csv").open("w", newline="", encoding="utf-8") as fp:
@@ -311,10 +370,14 @@ def main() -> None:
         for i in range(len(energies_arr)):
             w.writerow([i + 1, round((i + 1) / eff_fps, 5), round(float(energies_arr[i]), 5), round(float(residual_arr[i]), 5)])
 
-    # Save motion heat map
+    # Save 2-frame and 3-frame motion heat maps
     heat_norm = np.clip(heat_acc / max(float(np.percentile(heat_acc, 99.5)), 1e-3), 0.0, 1.0)
     heat_color = cv2.applyColorMap((heat_norm * 255).astype(np.uint8), cv2.COLORMAP_INFERNO)
     cv2.imwrite(str(out_dir / "motion_heat.png"), heat_color)
+
+    heat3_norm = np.clip(heat_3f_acc / max(float(np.percentile(heat_3f_acc, 99.5)), 1e-3), 0.0, 1.0)
+    heat3_color = cv2.applyColorMap((heat3_norm * 255).astype(np.uint8), cv2.COLORMAP_INFERNO)
+    cv2.imwrite(str(out_dir / "motion_heat_3frame.png"), heat3_color)
 
     # Save kymographs, optical flow field physics, edges, contact sheet
     save_kymographs(frames, out_dir, args.slice_x, args.slice_y)
@@ -336,12 +399,15 @@ def main() -> None:
         "peak_motion_s": round(peak_idx / eff_fps, 4),
         "peak_energy": round(float(np.max(energies_arr)), 5) if energies_arr.size else 0.0,
         "mean_energy": round(float(np.mean(energies_arr)), 5) if energies_arr.size else 0.0,
+        "mean_3frame_energy": round(float(np.mean(energies_3f_arr)), 5) if energies_3f_arr.size else 0.0,
+        "frame_integrity": integrity,
         "flow_field": flow_stats,
         "phases": phases,
         "trajectory": traj_info,
         "outputs": [
             "motion_energy.csv",
             "motion_heat.png",
+            "motion_heat_3frame.png",
             "kymograph_yt.png",
             "kymograph_xt.png",
             "flow_peak.png",

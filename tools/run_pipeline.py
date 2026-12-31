@@ -37,6 +37,12 @@ def format_brief(
     fit_err: str | None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
+    integrity = telemetry.get("frame_integrity", {})
+    integrity_line = (
+        f"⚠️ **Frame integrity warning:** {integrity['warning']}"
+        if integrity.get("warning")
+        else f"OK (active dupes: `{integrity.get('active_duplicate_frames', 0)}`, suspected VFI ratio: `{integrity.get('suspected_vfi_ratio', 0.0)}`)"
+    )
     phases = telemetry.get("phases", [])
     phase_rows = "\n".join(
         f"| {i+1} | `{p['kind']}` | {p['start_s']:.3f}s | {p['end_s']:.3f}s | {p['duration_s']*1000:.0f} ms | {p['max_energy']:.3f} |"
@@ -69,12 +75,13 @@ def format_brief(
 ## 1. Honest Measurement Summary
 - **Source:** `{video}` ({telemetry['width']}×{telemetry['height']}, `{telemetry['native_fps']} fps` native, `{telemetry['frames_analyzed']}` frames analyzed over `{telemetry['duration_s']}s`)
 - **Sampling note:** {telemetry['sampling_note']}
+- **Frame integrity check:** {integrity_line}
 - **Peak motion:** frame `{telemetry['peak_motion_frame']}` (`{telemetry['peak_motion_s']}s`), peak energy `{telemetry['peak_energy']}`
 
 ## 2. Inspect These Visuals First
 1. `kymograph_yt.png` & `kymograph_xt.png` — read easing, overshoot, stagger & lip growth directly from pixel curves.
 2. `contact_sheet.png` — verify anchors, icons, badges, z-order & zoom/scroll separation.
-3. `motion_heat.png` — confirm exactly *where* motion lives (and what stays static).
+3. `motion_heat.png` & `motion_heat_3frame.png` — confirm exactly *where* motion lives (`3frame` suppresses vacated-hole trails).
 4. `flow_peak.png`, `flow_divergence.png`, `flow_curl.png` — confirm expansion vs. spin/tilt vs. translation.
 5. `edges_start.png`, `edges_peak.png`, `edges_end.png` — lock silhouettes, radii & notches before shading.
 
