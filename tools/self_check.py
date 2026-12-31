@@ -162,6 +162,18 @@ def main() -> None:
         match_detail = f"liquid->{top_id}, unknown->gap:{m2['new_engine_gap']}"
     record(check("engine_registry.py --match & gap", match_ok, match_detail))
 
+    # 5e. stack_selector.py — auto language/renderer routing per app/site
+    ok_s1, out_s1 = run([sys.executable, "tools/stack_selector.py", "--target", "web-react", "--motion", "3d origami pop-up book shader"])
+    ok_s2, out_s2 = run([sys.executable, "tools/stack_selector.py", "--target", "ios", "--motion", "liquid gooey card"])
+    ok_s3, out_s3 = run([sys.executable, "tools/stack_selector.py", "--target", "web-vanilla", "--particles", "30000", "--motion", "fluid sand"])
+    s_ok = False
+    s_detail = ""
+    if ok_s1 and ok_s2 and ok_s3:
+        d1, d2, d3 = json.loads(out_s1), json.loads(out_s2), json.loads(out_s3)
+        s_ok = ("GLSL" in d1["shader_language"]) and ("Swift" in d2["primary_language"]) and ("Rust" in d3["compute_language"])
+        s_detail = f"react->{d1['shader_language'][:4]}, ios->{d2['primary_language']}, 30k->{d3['compute_language'][:12]}"
+    record(check("stack_selector.py (multi-target)", s_ok, s_detail))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -233,7 +245,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "research/STACK_DECISION_MATRIX.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

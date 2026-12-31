@@ -66,3 +66,17 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 ## VELUM 2026 Weather Card (2026-12-31, feel 9.0/10)
 - **Source:** 10.3s 57fps (1542x1266) | **Physics:** 43x54 grid (20px FFT), ~28fps stepped, halflife 0.08s cursor spring, 13.5Hz random inner churn | **Tags:** timing
 - **Lesson / Fix:** 3-frame heat traced exact cursor loop + 3 static exclusion zones. 3x zoom crop revealed VELUM brand letters on bright shoreline band. Initial density was too empty -> tuned FBM for ~70% continents + carved lake. Daksh scored 9/10 first showing; sped up & randomized inner glyph cycling (13.5Hz hash). Extracted TopoGlyphField.js.
+
+## Interactive Folding Rooms vs. `Dksie09/unfold` Source Study (2027-01-01)
+- **Source studied:** `https://github.com/Dksie09/unfold` (MIT, Next.js + React Three Fiber + drei + Three.js + GLSL `paperMaterial` shader + Canvas2D procedural baker, zero PNG assets).
+- **What our blind pipeline + math nailed identically:**
+  - Exact closed-form rigid-origami floor equation: our `r = S / cos(Δ/2), y = sqrt(2S² - r²)` matched `lib/fold.ts` `floorApex` **character-for-character** from video perception alone!
+  - Shared `N + 1` spine-hinged pages, double-sided faces, white die-cut flat furniture cards, `Caveat` handwriting, `#2b1fd6` ink.
+- **6 genuine breakthroughs we missed (now evolved into `components/PopUpBookFold.js` & `research/STACK_DECISION_MATRIX.md`):**
+  1. **`OrthographicCamera` (`32°` pitch) + exact isometric card projection (`projectIsoCardPoint`)**: flat die-cut cards line up pixel-for-pixel with the real 3D room corner (`Y = z + K*(Sf - S)`), completely eliminating the back-corner perspective skew / floating illusion!
+  2. **Procedural GLSL `paperMaterial` shader (`uReveal`)**: instead of baked hatch textures, active rooms smoothly wash from pure blue-ink line art into watercolor color (`mix(1.0, wash, uReveal)`), while normal-driven pen hatching fades out as faces turn toward the light!
+  3. **Exponential half-circle `pageAnglesHalfFan` (`exp(-0.9 * d)`) + orbiting `focusCameraAngle`**: the focused room always gets an exact `90°` corner and faces dead straight toward the camera.
+  4. **Tight settlement gate (`smooth((open - 0.965) / 0.035)`) + layer-by-layer pop-up stagger (`j * 0.3`)**: guarantees zero mid-fold clipping against rising V-tent floors.
+  5. **Wobbly `Line2` edges & procedural texture baking after font load**: zero static PNG assets.
+  6. **App-appropriate stack selection (`tools/stack_selector.py`)**: don't force one language everywhere — match `TS+R3F+GLSL` for rich 3D web apps, `JS+SVG` for simple popovers, `Canvas2D` for crisp glyph fields, `Swift+Metal` for iOS, `Kotlin+AGSL` for Android, `Rust->WASM` for 15k+ physics sims, and `Python` for video perception!
+- **Failure tags reinforced:** `shading`, `material`, `desync`, `polish`.

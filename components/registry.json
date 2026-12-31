@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Self-evolving registry of reusable Visual Intelligence Motion feel engines. Zero hardcoded caps — every new motion pattern that scores >= 8/10 (or solves a recurring gap) graduates here automatically via tools/engine_registry.py or tools/evolve.py.",
+  "description": "Self-evolving registry of reusable Visual Intelligence Motion feel engines. Zero hardcoded caps \u2014 every new motion pattern that scores >= 8/10 (or solves a recurring gap) graduates here automatically via tools/engine_registry.py or tools/evolve.py.",
   "engines": [
     {
       "id": "spring",
@@ -288,6 +288,51 @@
         "odometerTransforms"
       ],
       "origin_motion": "Calendar Roll (pending real-video 9/10 test)"
+    },
+    {
+      "id": "PopUpBookFold",
+      "file": "components/PopUpBookFold.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Rigid-origami multi-leaf accordion pop-up book carousel with zero-stretch closed-form floor tent fold (r=S/cos(d/2), y=sqrt(2S^2-r^2)), shared double-sided spine leaves, and angle-driven Lambert+spine-AO paper shading",
+      "flow_hints": [
+        "rotational_swirl_or_tilt",
+        "radial_expand_zoom_or_pop"
+      ],
+      "failure_tags_addressed": [
+        "shading",
+        "material"
+      ],
+      "signature_keywords": [
+        "popup",
+        "pop-up",
+        "book",
+        "origami",
+        "accordion",
+        "rooms",
+        "pages",
+        "spread",
+        "folding rooms",
+        "paper fold",
+        "carousel"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "computeOrigamiRoomVertices",
+        "computeAccordionLeafAngles",
+        "computePaperShade",
+        "computePopUpStandeeState",
+        "pageAnglesHalfFan",
+        "focusCameraAngle",
+        "projectIsoCardPoint",
+        "computeLayeredPopUpRise",
+        "PAPER_VERTEX_SHADER",
+        "PAPER_FRAGMENT_SHADER"
+      ],
+      "origin_motion": "Inspora: Interactive folding rooms (pending Daksh feel score)"
     }
   ]
 }

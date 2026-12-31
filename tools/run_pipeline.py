@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 from engine_registry import match_engines
+from stack_selector import select_stack
 
 
 def run_step(cmd: list[str]) -> tuple[int, str, str]:
@@ -39,6 +40,7 @@ def format_brief(
     fit_err: str | None,
     tokens: dict | None = None,
     engine_match: dict | None = None,
+    stack_rec: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
     integrity = telemetry.get("frame_integrity", {})
@@ -104,6 +106,21 @@ def format_brief(
     else:
         engines_block = "- Engine registry lookup unavailable (run `python tools/engine_registry.py --list`)."
 
+    if stack_rec:
+        why_lines = "\n".join(f"  - {w}" for w in stack_rec.get("why", [])) or "  - Best balance of feel & speed."
+        avoid_lines = "\n".join(f"  - {a}" for a in stack_rec.get("avoid", [])) or "  - none"
+        stack_block = f"""- **Target app/site:** `{stack_rec['target']}`
+- **Primary language:** **`{stack_rec['primary_language']}`**
+- **Shader / compute layer:** `{stack_rec['shader_language']}` / `{stack_rec['compute_language']}`
+- **Recommended stack:** `{stack_rec['recommended_stack']}`
+- **Why:**
+{why_lines}
+- **Avoid:**
+{avoid_lines}
+- **Fallback:** {stack_rec['fallback']}"""
+    else:
+        stack_block = "- Stack selector unavailable (run `python tools/stack_selector.py --target web-react --motion \"...\"`)."
+
     return f"""# MOTION BRIEF — `{video.name}`
 
 > Read this brief **before writing a single line of animation code.** It replaces guesswork with measured telemetry, physics, and mandatory feel checklists.
@@ -142,7 +159,10 @@ def format_brief(
 ## 7. Recommended Feel Engines (self-evolving `components/registry.json`)
 {engines_block}
 
-## 8. Mandatory Build Checklist (Do Not Skip)
+## 8. Recommended Language & Stack (`tools/stack_selector.py`)
+{stack_block}
+
+## 9. Mandatory Build Checklist (Do Not Skip)
 - [ ] **Assets:** If reference is photographic, generate fresh photographic assets (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
 - [ ] **Clean backgrounds:** Strip animated parts (blades, trucks, numbers, overlays) from generated backgrounds so code owns everything that moves. Visually verify every generated image before wiring in.
 - [ ] **Micro-material triad:** Physical flips/cards MUST include **(a) curved fold/bend**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**.
@@ -169,6 +189,8 @@ def main() -> None:
     p.add_argument("--roi", type=str, default=None, help="Optional tracking box x,y,w,h in pixels")
     p.add_argument("--col", type=str, default="cy", help="Trajectory column to fit (cy or cx)")
     p.add_argument("--hint", type=str, default="", help="Optional plain-English motion hint for engine matching")
+    p.add_argument("--target", type=str, default="web-react", help="Target app/site stack (web-react, web-vanilla, ios, android, flutter, react-native, unity, unreal, godot, wasm-sim)")
+    p.add_argument("--particles", type=int, default=0, help="Estimated interactive particle/body count")
     args = p.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -226,7 +248,10 @@ def main() -> None:
     query_hint = f"{args.hint} {args.video.stem.replace('_', ' ').replace('-', ' ')}".strip()
     engine_match = match_engines(query=query_hint, flow_hint=flow_hint)
 
-    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match)
+    # Step 6: Auto-select best language & rendering stack for target app/site
+    stack_rec = select_stack(target=args.target, motion_desc=query_hint, flow_hint=flow_hint, particles=args.particles)
+
+    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 
