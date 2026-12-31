@@ -142,8 +142,29 @@ def main() -> None:
             detail = f"dim={d['scrim_estimate']['estimated_alpha']}, start={d['start_frame']['border_hex']}"
         record(check("extract_tokens.py", ok, detail))
 
-    # 6. Node.js ES module checks for ALL components/
+    # 5d. engine_registry.py — infinite engine registry integrity & gap detection
+    ok, out = run([sys.executable, "tools/engine_registry.py", "--stats"])
+    detail = ""
+    if ok:
+        st = json.loads(out)
+        ok = (not st["orphan_js_files"]) and (not st["missing_registered_files"]) and st["total_engines"] >= 7
+        detail = f"total={st['total_engines']}, verified={len(st['verified'])}, untested={len(st['untested'])}, orphans={st['orphan_js_files']}"
+    record(check("engine_registry.py --stats", ok, detail))
+
+    ok_m1, out_m1 = run([sys.executable, "tools/engine_registry.py", "--match", "liquid gooey morphing dynamic island pill"])
+    ok_m2, out_m2 = run([sys.executable, "tools/engine_registry.py", "--match", "xyzzy nonexistent quantum ballet"])
+    match_ok = False
+    match_detail = ""
+    if ok_m1 and ok_m2:
+        m1, m2 = json.loads(out_m1), json.loads(out_m2)
+        top_id = m1["matches"][0]["id"] if m1["matches"] else None
+        match_ok = (top_id == "LiquidNotchSDF") and (not m1["new_engine_gap"]) and bool(m2["new_engine_gap"])
+        match_detail = f"liquid->{top_id}, unknown->gap:{m2['new_engine_gap']}"
+    record(check("engine_registry.py --match & gap", match_ok, match_detail))
+
+    # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
+import fs from 'node:fs';
 import { DampedSpring, PRESETS, exactCriticallyDampedSpring, Inertializer, projectFlickTarget, rubberBand } from './components/spring.js';
 import { computePopoverNotchGeometry, computePopoverFrameState } from './components/PopoverNotchCard.js';
 import { FOLD_VERTEX_SHADER, FOLD_FRAGMENT_SHADER } from './components/CurvedFoldCard.js';
@@ -151,6 +172,14 @@ import { NOTCH_FRAGMENT_SHADER } from './components/LiquidNotchSDF.js';
 import { MaterialParticles, projectIsometric } from './components/MaterialParticles.js';
 import { odometerTransforms } from './components/OdometerDigit.js';
 import { fbm, classifyFieldCell } from './components/TopoGlyphField.js';
+
+const reg = JSON.parse(fs.readFileSync('./components/registry.json', 'utf8'));
+for (const eng of reg.engines) {
+  const mod = await import('./' + eng.file);
+  for (const exp of eng.exports || []) {
+    if (!(exp in mod)) throw new Error(`Missing export ${exp} in ${eng.file}`);
+  }
+}
 
 const s = new DampedSpring({ ...PRESETS.popover, initial: 0 });
 s.setTarget(1); for (let i=0;i<120;i++) s.step(1/60);
@@ -179,7 +208,7 @@ if (projectFlickTarget(0, 1000, 0.99) < 90 || rubberBand(500, 400, 0.55) >= 400)
 const fval = fbm(1.2, 2.3);
 const gShore = classifyFieldCell(0.41, 4, 5, 1.0, 0.5, ['V','E','L','U','M']);
 if (!(fval > 0 && fval < 1.2) || !gShore || gShore.tier !== 1) throw new Error('topo glyph');
-console.log('7/7 JS modules verified');
+console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines verified`);
 """
     ok, out = run(["node", "--input-type=module", "-e", node_script])
     record(check("components/*.js (Node ESM)", ok, out.splitlines()[-1] if out else ""))
@@ -204,7 +233,7 @@ console.log('7/7 JS modules verified');
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/spring.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

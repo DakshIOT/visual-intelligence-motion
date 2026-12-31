@@ -8,3 +8,32 @@
 | Energy Cards v2 pixel redo | same video, 16 timestamps + zoom crops | GSAP `16.8s` loop, Three.js `2600` pts/card, `k=0.042 d=0.845`, pointer `R=0.34W` | bladeless turbines, truckless depot, 3-stop day→dusk→night | pending |
 | Tilt Rotor Grass | referenced in `AGENT_HANDOFF.md` | pending measurement | awaiting frame extraction & `LESSONS.md` entry | pending |
 | VELUM 2026 Weather Card | 10.3s 57fps (1542x1266) | 43x54 grid (20px FFT), ~28fps stepped, halflife 0.08s cursor spring, 13.5Hz random inner churn | 3-frame heat traced exact cursor loop + 3 static exclusion zones. 3x zoom crop r | **`9.0/10`** |
+
+## Curated Benchmark & Evolution Queue — Inspora Motion
+- **Primary Source:** `https://www.inspora.design/?category=Motion` *(curated UI/web/app motion gallery with inline looping `<video>` previews — no login required when verified 2026-12-31)*
+
+### Tier 1 — Field-Test Untested Existing Engines (`components/`)
+| Target Engine | Inspora Post | Creator | Why It Torture-Tests the Engine | Status |
+|---|---|---|---|---|
+| `CurvedFoldCard` | [Interactive folding rooms.](https://www.inspora.design/posts/interactive-folding-rooms) | Dakshie | Multi-panel 3D pop-up fold between scenes (directly hits Curator tag `shading` 3×) | queued |
+| `CurvedFoldCard` | [Magical coupon animation](https://www.inspora.design/posts/magical-coupon-animation) | Mehran | Iridescent holographic glare cards dissolving to sparkles (`£40.20` readout) | queued |
+| `LiquidNotchSDF` | [Skydive icon](https://www.inspora.design/posts/skydive-icon) | Gavin Nelson | Glassy pill button morphing smoothly into glowing cloud icon | queued |
+| `LiquidNotchSDF` | [carousel turns into top navigation](https://www.inspora.design/posts/carousel-turns-into-top-navigation) | Raksha T | Shared-element morph from rounded cards into top circular strip | queued |
+| `LiquidNotchSDF` | [dark / light toggle](https://www.inspora.design/posts/dark-light-toggle) | Sergi Zal | Pill eclipse transition with cratered moon ↔ sun & starry sky | queued |
+| `MaterialParticles` | [Orbs components](https://www.inspora.design/posts/orbs-components) | Adi | Three dotted orb shaders (`Moon`, `Ripple`, `Drape`) in one frame | queued |
+| `MaterialParticles` | [Dust particle deletion](https://www.inspora.design/posts/dust-particle-deletion) | Irakli Lolashvili | Particle disintegration & dispersal physics | queued |
+| `OdometerDigit` | [Drag to filter animation](https://www.inspora.design/posts/drag-to-filter-animation) | zadriel | Box-select histogram filter + updating tiles (`6,778`, `+0.03%`, `2000-2026`) | queued |
+| `MaterialParticles` | [Isometric renewable energy](https://www.inspora.design/posts/isometric-renewable-energy) | Zafar Ismatullaev | Same motion family as pending `Energy Cards` rows above | queued |
+
+### Tier 2 — `NEW_ENGINE_GAP` Candidates (Grow Infinite Engine Library)
+| Proposed New Engine | Inspora Post | Creator | New Primitive Needed | Status |
+|---|---|---|---|---|
+| `RigidCapsulePhysics` | [gift stocks](https://www.inspora.design/posts/gift-stocks) | Sasha | 2D/3D gravity + collision packing inside curved glass capsule (`8/5`) | queued |
+| `CaretLightShader` | [Lamp follows cursor](https://www.inspora.design/posts/lamp-follows-cursor) | Anirudh Pareek | Caret-tracked moving light casting dynamic radial glow on typography | queued |
+| `EraserDebrisMask` | [digital eraser](https://www.inspora.design/posts/digital-eraser) | Vaibhav Aggarwal | Destructive erase mask spawning persistent sweepable crumb particles | queued |
+| `SlotPaperExtrusion` | [AI receipt animation](https://www.inspora.design/posts/ai-receipt-animation) | Shaig | Slot-clipped paper extrusion unrolling upward (`$24.80`) | queued |
+| `DitherWaveShader` | [dither waves](https://www.inspora.design/posts/dither-waves) | Cristian Javier | Multicolored dithered pixel-wave shader sweeping over UI cards | queued |
+| `EdgeGlowShader` | [SwiftUI edge glow](https://www.inspora.design/posts/swiftui-edge-glow) | sucodee | Multi-stop animated screen-edge glow synced to state (`€680.00`) | queued |
+| `AudioDotWaveform` | [Audio-reactive voice visualizer](https://www.inspora.design/posts/audio-reactive-voice-visualizer) | Jakub Antalik | Multicolor audio-reactive dot/ASCII waveform states (`Thinking` / `Listening`) | queued |
+| `DistortionWaveShader` | [Distortion Waves Library](https://www.inspora.design/posts/distortion-waves-library) | Jakub Antalik | Rainbow distortion/blur waves around active transfer cards | queued |
+| `ZipFoldCollapse` | [zipping files](https://www.inspora.design/posts/zipping-files) | keshav | Folder zip collapse pulling multiple badges into one icon | queued |

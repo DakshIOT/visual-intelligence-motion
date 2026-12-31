@@ -25,6 +25,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from engine_registry import load_registry, record_engine_run, registry_stats
+
 ROOT = Path(__file__).resolve().parent.parent
 MEMORY_PATH = ROOT / "memory" / "history.jsonl"
 LESSONS_PATH = ROOT / "LESSONS.md"
@@ -99,14 +101,30 @@ def curate_report() -> dict:
             if line.startswith("|") and "pending" in line.lower():
                 pending_rows += 1
 
+    reg_stats = registry_stats()
+    reg_engines = load_registry().get("engines", [])
+
     alerts = []
     if lessons_bytes > 24_000:
         alerts.append("LESSONS.md > 24KB — compress repeated lessons into SKILL.md invariants or components/ modules.")
     if skill_bytes > 10_000:
         alerts.append("SKILL.md > 10KB — keep procedural skill concise; push reference details into research/.")
+    if reg_stats["orphan_js_files"]:
+        alerts.append(f"Unregistered component JS files: {reg_stats['orphan_js_files']} — register via tools/engine_registry.py --add.")
     for tag, cnt in tag_counts.most_common(3):
         if cnt >= 2:
-            alerts.append(f"Recurring failure tag '{tag}' ({cnt}x) — build an automated check or reusable component for it!")
+            matching_untested = [
+                e["id"] for e in reg_engines
+                if e.get("status") == "untested" and tag in e.get("failure_tags_addressed", [])
+            ]
+            if matching_untested:
+                alerts.append(
+                    f"Recurring failure tag '{tag}' ({cnt}x) — field-test existing untested engine(s): {matching_untested}!"
+                )
+            else:
+                alerts.append(
+                    f"Recurring failure tag '{tag}' ({cnt}x) — build an automated check or reusable component for it!"
+                )
 
     return {
         "memory_events": len(history),
@@ -114,6 +132,7 @@ def curate_report() -> dict:
         "avg_feel_score": round(sum(scores) / len(scores), 2) if scores else None,
         "top_failure_tags": tag_counts.most_common(6),
         "pending_data_rows": pending_rows,
+        "engine_library": reg_stats,
         "lessons_bytes": lessons_bytes,
         "skill_bytes": skill_bytes,
         "curator_alerts": alerts,
@@ -156,6 +175,13 @@ def append_evolution(args: argparse.Namespace) -> dict:
 
     print(f"Logged evolution event for '{args.motion}' ({args.feel}/10).")
 
+    if args.engine:
+        updated = record_engine_run(args.engine, feel=args.feel)
+        if updated:
+            print(f"Updated engine '{updated['id']}' -> status={updated['status']}, best_feel={updated['best_feel']}, runs={updated['runs']}")
+        else:
+            print(f"Note: engine '{args.engine}' not found in components/registry.json — register it first with tools/engine_registry.py --add.")
+
     # Sync global skill BEFORE running self_check so sync verification reflects this update
     if args.sync:
         sync_global_skill()
@@ -181,6 +207,7 @@ def main() -> None:
     p.add_argument("--source", type=str, default="", help="Source video description")
     p.add_argument("--physics", type=str, default="", help="Key measured spring/timing parameters")
     p.add_argument("--tags", type=str, default="", help="Comma-separated BENCHMARK.md failure tags")
+    p.add_argument("--engine", type=str, default="", help="Optional components/registry.json engine id to record run/promote")
     p.add_argument("--note", type=str, default="", help="Key mistake, fix, or breakthrough learned")
     p.add_argument("--dry-run", action="store_true", help="Preview without modifying repo files")
     p.add_argument("--skip-check", action="store_true", help="Skip self_check.py gate")

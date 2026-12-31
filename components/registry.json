@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "description": "Self-evolving registry of reusable Visual Intelligence Motion feel engines. Zero hardcoded caps — every new motion pattern that scores >= 8/10 (or solves a recurring gap) graduates here automatically via tools/engine_registry.py or tools/evolve.py.",
+  "engines": [
+    {
+      "id": "spring",
+      "file": "components/spring.js",
+      "status": "core",
+      "best_feel": 9.0,
+      "runs": 2,
+      "solves": "Universal physics kernel: RK4 DampedSpring, Daniel Holden exact critically-damped halflife spring, Inertializer zero-lag blend, PRESETS, phaseProgress, minimumJerk, projectFlickTarget, rubberBand, computeContactShadow",
+      "flow_hints": [
+        "rigid_translation",
+        "radial_expand_zoom_or_pop",
+        "rotational_swirl_or_tilt",
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "timing",
+        "overshoot",
+        "state-label"
+      ],
+      "signature_keywords": [
+        "spring",
+        "bounce",
+        "overshoot",
+        "ease",
+        "drag",
+        "flick",
+        "momentum",
+        "rubber band",
+        "interrupt",
+        "inertializer",
+        "halflife",
+        "shadow"
+      ],
+      "dependencies": [],
+      "exports": [
+        "DampedSpring",
+        "PRESETS",
+        "exactCriticallyDampedSpring",
+        "Inertializer",
+        "phaseProgress",
+        "minimumJerk",
+        "projectFlickTarget",
+        "rubberBand",
+        "computeContactShadow",
+        "clamp"
+      ],
+      "origin_motion": "core-kernel"
+    },
+    {
+      "id": "PopoverNotchCard",
+      "file": "components/PopoverNotchCard.js",
+      "status": "verified",
+      "best_feel": 9.0,
+      "runs": 2,
+      "solves": "Single-element concave U-lobe popover SVG path recomputed from live rects + delayed inner content fade (p: 0.54->0.92) + anchor circle stacking-context escape",
+      "flow_hints": [
+        "radial_expand_zoom_or_pop",
+        "rigid_translation"
+      ],
+      "failure_tags_addressed": [
+        "notch",
+        "desync",
+        "stacking",
+        "polish"
+      ],
+      "signature_keywords": [
+        "popover",
+        "calendar",
+        "notch",
+        "lobe",
+        "tooltip",
+        "callout",
+        "expand",
+        "card",
+        "anchor",
+        "modal",
+        "sheet",
+        "dropdown"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "computePopoverNotchGeometry",
+        "computePopoverFrameState"
+      ],
+      "origin_motion": "Calendar Popover v2 (9/10)"
+    },
+    {
+      "id": "TopoGlyphField",
+      "file": "components/TopoGlyphField.js",
+      "status": "verified",
+      "best_feel": 9.0,
+      "runs": 1,
+      "solves": "3-octave domain-warped FBM topographic ASCII/brand-letter field, 5-tier glyph ramp, fast stochastic inner-glyph churn (~13.5 Hz), stepped ~28fps cadence, critically-damped cursor wake, ripples & protected exclusion zones",
+      "flow_hints": [
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "timing",
+        "material"
+      ],
+      "signature_keywords": [
+        "ascii",
+        "glyph",
+        "weather",
+        "topographic",
+        "map",
+        "contour",
+        "matrix",
+        "noise",
+        "fbm",
+        "cursor",
+        "text field",
+        "grid",
+        "velum"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "hash2",
+        "valueNoise",
+        "fbm",
+        "classifyFieldCell"
+      ],
+      "origin_motion": "VELUM 2026 Weather Card (9/10)"
+    },
+    {
+      "id": "CurvedFoldCard",
+      "file": "components/CurvedFoldCard.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Subdivided 3D paper/card flip mesh with parabolic cylindrical bulge, analytic normals, edge-on front/back swap, angle-driven GGX specular glare + Schlick Fresnel + lift-coupled shadow",
+      "flow_hints": [
+        "rotational_swirl_or_tilt",
+        "radial_expand_zoom_or_pop"
+      ],
+      "failure_tags_addressed": [
+        "shading",
+        "material"
+      ],
+      "signature_keywords": [
+        "flip",
+        "fold",
+        "paper",
+        "card",
+        "bill",
+        "glare",
+        "gloss",
+        "specular",
+        "fresnel",
+        "bend",
+        "3d",
+        "tilt",
+        "page",
+        "curl",
+        "peel",
+        "referral"
+      ],
+      "dependencies": [
+        "spring",
+        "THREE"
+      ],
+      "exports": [
+        "FOLD_VERTEX_SHADER",
+        "FOLD_FRAGMENT_SHADER",
+        "createCurvedFoldCard"
+      ],
+      "origin_motion": "Referral Bonus Split (pending real-video 9/10 test)"
+    },
+    {
+      "id": "LiquidNotchSDF",
+      "file": "components/LiquidNotchSDF.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Infinite-resolution WebGL fragment-shader polynomial smooth-min (smin) union for liquid/gooey notches, morphing pills, droplets & soft optical penumbra with zero responsive desync",
+      "flow_hints": [
+        "mixed_or_fluid_field",
+        "radial_expand_zoom_or_pop"
+      ],
+      "failure_tags_addressed": [
+        "notch",
+        "desync",
+        "shading"
+      ],
+      "signature_keywords": [
+        "liquid",
+        "goo",
+        "gooey",
+        "metaball",
+        "sdf",
+        "blob",
+        "morph",
+        "pill",
+        "dynamic island",
+        "merge",
+        "drop",
+        "glass",
+        "smooth union",
+        "tab bar"
+      ],
+      "dependencies": [
+        "THREE"
+      ],
+      "exports": [
+        "NOTCH_VERTEX_SHADER",
+        "NOTCH_FRAGMENT_SHADER"
+      ],
+      "origin_motion": "Pending real-video 9/10 test"
+    },
+    {
+      "id": "MaterialParticles",
+      "file": "components/MaterialParticles.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Ground-plane isometric particle engine with sorted-axis morph pairing, frame-rate-normalized damping, weak spring-home, pointer repel + velocity fling, burst & Canvas2D fallback",
+      "flow_hints": [
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "material",
+        "doubling"
+      ],
+      "signature_keywords": [
+        "particle",
+        "particles",
+        "grass",
+        "sand",
+        "snow",
+        "dust",
+        "dots",
+        "stipple",
+        "confetti",
+        "spark",
+        "swarm",
+        "scatter",
+        "repel",
+        "energy",
+        "isometric"
+      ],
+      "dependencies": [],
+      "exports": [
+        "projectIsometric",
+        "sortPointsAlongAxis",
+        "resamplePoints",
+        "MaterialParticles"
+      ],
+      "origin_motion": "Energy Cards v2 (pending real-video 9/10 test)"
+    },
+    {
+      "id": "OdometerDigit",
+      "file": "components/OdometerDigit.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Single-step vertical digit roll with top/bottom edge fade mask while keeping currency symbols, commas & decimals static",
+      "flow_hints": [
+        "rigid_translation"
+      ],
+      "failure_tags_addressed": [
+        "timing",
+        "icons"
+      ],
+      "signature_keywords": [
+        "odometer",
+        "counter",
+        "number",
+        "digit",
+        "price",
+        "ticker",
+        "roll",
+        "slot",
+        "balance",
+        "stat",
+        "kpi",
+        "count"
+      ],
+      "dependencies": [],
+      "exports": [
+        "createOdometerDigitStyles",
+        "odometerTransforms"
+      ],
+      "origin_motion": "Calendar Roll (pending real-video 9/10 test)"
+    }
+  ]
+}

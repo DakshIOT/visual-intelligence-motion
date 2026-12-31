@@ -22,6 +22,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from engine_registry import match_engines
+
 
 def run_step(cmd: list[str]) -> tuple[int, str, str]:
     proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -36,6 +38,7 @@ def format_brief(
     kin: dict | None,
     fit_err: str | None,
     tokens: dict | None = None,
+    engine_match: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
     integrity = telemetry.get("frame_integrity", {})
@@ -89,6 +92,18 @@ def format_brief(
     else:
         tokens_block = "- Design token extraction unavailable."
 
+    if engine_match:
+        match_lines = [f"- **Always include:** `{engine_match['always_include']}` (universal physics kernel)"]
+        for m in engine_match.get("matches", []):
+            feel_s = f"{m['best_feel']}/10" if m.get("best_feel") is not None else "untested"
+            match_lines.append(
+                f"- **`{m['file']}`** (`{m['status']}`, best feel `{feel_s}`, score `{m['score']}`) — {m['solves']}"
+            )
+        match_lines.append(f"- **Guidance:** {engine_match['guidance']}")
+        engines_block = "\n".join(match_lines)
+    else:
+        engines_block = "- Engine registry lookup unavailable (run `python tools/engine_registry.py --list`)."
+
     return f"""# MOTION BRIEF — `{video.name}`
 
 > Read this brief **before writing a single line of animation code.** It replaces guesswork with measured telemetry, physics, and mandatory feel checklists.
@@ -124,7 +139,10 @@ def format_brief(
 ## 6. Design & Polish Tokens (auto-extracted)
 {tokens_block}
 
-## 7. Mandatory Build Checklist (Do Not Skip)
+## 7. Recommended Feel Engines (self-evolving `components/registry.json`)
+{engines_block}
+
+## 8. Mandatory Build Checklist (Do Not Skip)
 - [ ] **Assets:** If reference is photographic, generate fresh photographic assets (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
 - [ ] **Clean backgrounds:** Strip animated parts (blades, trucks, numbers, overlays) from generated backgrounds so code owns everything that moves. Visually verify every generated image before wiring in.
 - [ ] **Micro-material triad:** Physical flips/cards MUST include **(a) curved fold/bend**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**.
@@ -150,6 +168,7 @@ def main() -> None:
     p.add_argument("--slice-y", type=float, default=0.5, help="Normalized Y row for X-T kymograph")
     p.add_argument("--roi", type=str, default=None, help="Optional tracking box x,y,w,h in pixels")
     p.add_argument("--col", type=str, default="cy", help="Trajectory column to fit (cy or cx)")
+    p.add_argument("--hint", type=str, default="", help="Optional plain-English motion hint for engine matching")
     args = p.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -202,7 +221,12 @@ def main() -> None:
     if rc == 0 and tok_json.exists():
         tok_data = json.loads(tok_json.read_text(encoding="utf-8"))
 
-    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data)
+    # Step 5: Match against self-evolving feel engine registry
+    flow_hint = telemetry.get("flow_field", {}).get("motion_type_hint", "")
+    query_hint = f"{args.hint} {args.video.stem.replace('_', ' ').replace('-', ' ')}".strip()
+    engine_match = match_engines(query=query_hint, flow_hint=flow_hint)
+
+    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 

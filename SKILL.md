@@ -22,7 +22,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
 - [research/AAA_GAME_ANIMATION.md](research/AAA_GAME_ANIMATION.md) — Daniel Holden exact `halflife` critically-damped springs, Inertialization, Motion Matching & C++ vs. Rust verdict
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
-- [components/README.md](components/README.md) — reusable feel engines (`spring.js`, `PopoverNotchCard.js` [9/10 verified], `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
+- [components/README.md](components/README.md) & [components/registry.json](components/registry.json) — self-evolving infinite feel-engine library (query via `tools/engine_registry.py --match`; currently includes `spring.js`, `PopoverNotchCard.js` [9/10], `TopoGlyphField.js` [9/10], `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
 - [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
 
 ## End-to-End Execution Protocol
@@ -58,7 +58,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - **Material particles rule:** Values embedded in grass/sand/snow must be rendered as particles of that material with weak spring-home + pointer dispersal + velocity fling, never flat text overlays.
 
 ### 4. Engineer with Reusable Feel Engines & Right Renderer
-- **Prefer plugging into `components/` over rewriting fragile math:** `spring.js`, `PopoverNotchCard.js` (`9/10` verified), `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`.
+- **Check the self-evolving engine registry first** (auto-embedded in `MOTION_BRIEF.md` §7, or run `python tools/engine_registry.py --match "<motion>" --flow <flow_hint>`). Reuse verified engines before rewriting math; when `NEW_ENGINE_GAP` fires, author a clean parameterized ES module in `components/<NewEngine>.js` and register it (`tools/engine_registry.py --add`) so the library grows infinitely!
 - **Stacking-context escape rule:** Never trap an active anchor circle, notch pin, or binding ring inside a child `z-index` / `overflow` stacking context — elevate overlays directly under the shared root container.
 - **9.5/10 Visual Polish Rule (never stop at layout/motion):** After timing matches, side-by-side audit **(1) web font family/weight/tracking** (never let Windows fall back to narrow `Segoe UI` when ref is grotesk/`Inter`/`SF Pro`), **(2) icon scale & internal row balance** (`justify-content: space-evenly`, kill dead whitespace), **(3) color temperature/encoding** (warm vs. cool scrims, brand gradients not flat hex), **(4) corner radii & outer shadows**.
 - **Manual scrubber sync rule:** When a debug scrubber moves `p`, sync `spring.position = p; spring.velocity = 0;` and toggle open/close from live `p > 0.5`.
@@ -83,7 +83,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 ### 6. Learn & Evolve the Repo (Hermes-Style Persistent Loop)
 - After QA & **Daksh's feel score (1–10)**, record the event, update memory, verify via `self_check.py`, and sync your global skill in **one command**:
   ```bash
-  python tools/evolve.py --motion "<name>" --feel <1-10> --source "<res/fps>" --physics "<k/c/timing>" --tags "<tag1,tag2>" --note "<mistake & fix>" --sync
+  python tools/evolve.py --motion "<name>" --feel <1-10> --source "<res/fps>" --physics "<k/c/timing>" --tags "<tag1,tag2>" --engine "<EngineId>" --note "<mistake & fix>" --sync
   ```
 - Periodically inspect bloat and recurring failure tags (`python tools/evolve.py --curate`) — compress repeated lessons into crisp invariants or reusable `components/` engines.
 - Commit and push when Daksh asks.

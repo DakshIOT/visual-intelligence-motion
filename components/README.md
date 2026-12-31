@@ -2,6 +2,13 @@
 
 Parameterized, dependency-minimal ES modules built from real post-mortems in [LESSONS.md](../LESSONS.md) so **any coding model** configures proven physics instead of rewriting fragile math from scratch.
 
+> **Infinite Engine Library:** This folder has **no fixed cap**. Every engine is indexed in [registry.json](registry.json). Whenever a new clip triggers `NEW_ENGINE_GAP` in `MOTION_BRIEF.md` and reaches **`feel ≥ 8/10`**, register it as a reusable ES module so every future run inherits it automatically:
+> ```bash
+> python tools/engine_registry.py --list
+> python tools/engine_registry.py --match "liquid gooey tab bar"
+> python tools/engine_registry.py --add MyNewEngine --solves "..." --keywords "tab,goo" --exports "computeTab"
+> ```
+
 | Module | Solves | Dependencies |
 |---|---|---|
 | [spring.js](spring.js) | `DampedSpring` (RK4), **`exactCriticallyDampedSpring` (`halflife`)**, **`Inertializer`** (AAA zero-lag blend), `PRESETS`, `phaseProgress`, `minimumJerk`, `projectFlickTarget`, `rubberBand`, `computeContactShadow` | None |
