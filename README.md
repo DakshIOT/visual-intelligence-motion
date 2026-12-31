@@ -245,11 +245,13 @@ visual-intelligence-motion/
 │   ├── WORLD_MODELS_AND_JEPA.md       # V-JEPA 2, latent prediction, intuitive physics
 │   ├── DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md # MDL, Mitsuba/nvdiffrast/Taichi, SDFs
 │   └── RENDERING_STACK.md             # Three.js GLSL, GSAP, Motion, WebGPU, Rust/WASM
+├── memory/
+│   └── history.jsonl                  # Structured Hermes-style evolution event log
 ├── templates/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
 ├── components/
 │   ├── README.md                      # Reusable feel-engine library guide
-│   ├── spring.js                      # DampedSpring (RK4), presets, flick, rubber-band
+│   ├── spring.js                      # DampedSpring (RK4), exact halflife, Inertializer
 │   ├── PopoverNotchCard.js            # 9/10 verified concave notch popover + delayed fade
 │   ├── CurvedFoldCard.js              # Three.js fold + analytic normals + GGX + shadow
 │   ├── LiquidNotchSDF.js              # Infinite-res SDF smin notch/lobe shader
@@ -259,10 +261,12 @@ visual-intelligence-motion/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
 │   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md
 │   ├── analyze_motion.py              # Kymographs, 2f/3f heat, flow/div/curl, VFI gate, CSV
+│   ├── extract_tokens.py              # Palette, scrim, contrast & warmth polish tokens
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer
 │   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
 │   ├── inverse_shader_demo.py         # Pixel → spring/fold/GGX/light recovery proof
 │   ├── zeroframe_test.py              # ZeroFrame-style motion-only sanity benchmark
+│   ├── evolve.py                      # Hermes-style logger, Curator audit & skill sync
 │   ├── self_check.py                  # Full regression suite (Python + JS + SVG + links + skill)
 │   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
 └── rust/vim-physics/

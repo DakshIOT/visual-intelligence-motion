@@ -14,7 +14,8 @@
 | **v7 · First Real `9/10` Build!** | `0f83245` / `5fb99a9` / `e3c3792` | Live run on `1080×1080` `60fps` Calendar Popover (**`7/10 → 9/10 ⭐`**), **`fit_motion.py --auto-phase`**, **`components/PopoverNotchCard.js`**, stacking-context/delayed-fade/polish rules | Fixed looping-clip `R² = -0.029 → 0.99999`, CSS stacking trap, toggle-after-scrub sync, and `Segoe UI`→`Inter` + spacing/color polish |
 | **v8 · 2026 Research Batch** | `5a8bd1c` / `63c1656` | Integrated 10 unique sources + PDF + *Sculta/Bob/Rust3D* blueprint; **`tools/zeroframe_test.py`**, **3-frame differencing** (`motion_heat_3frame.png`), **`frame_integrity`** duplicate/VFI gate | Verified ZeroFrame motion-only shift `[2,1]` + `IoU = 0.8926` (fixed erosion/speckle via largest connected component + 1px dilate) |
 | **v9 · AAA Game Animation** | `f68e51e` / `aa7e018` / `0224329` | `research/AAA_GAME_ANIMATION.md`, **`exactCriticallyDampedSpring` (`halflife`)**, **`Inertializer`** in JS & Rust, `.gitignore` | Caught & fixed Padé cubic tail error at `dt = 1.0s` (`99.495 → 99.9997`) using exact `exp()` |
-| **v10 · Self-Check Suite** | *(this commit)* | `EVOLUTION.md` + **`tools/self_check.py`** validating every tool, JS engine, SVG, link, and global skill sync | Guarantees nothing silently regresses as the system keeps evolving |
+| **v10 · Self-Check Suite** | `673919e` | `EVOLUTION.md` + `tools/self_check.py` validating every tool, JS engine, SVG, link, and global skill sync | Verified `9/9 PASS`; prevents silent regressions |
+| **v11 · Hermes Evolution & Tokens** | *(this commit)* | **`memory/history.jsonl`**, **`tools/evolve.py`** (log + Curator bloat/tag audit + `self_check` gate + global sync), **`tools/extract_tokens.py`** wired directly into `run_pipeline.py` → `MOTION_BRIEF.md` | Automates the Hermes-style memory/skill/curator loop AND puts surface/scrim/warmth/contrast tokens straight into `MOTION_BRIEF.md` |
 
 ---
 

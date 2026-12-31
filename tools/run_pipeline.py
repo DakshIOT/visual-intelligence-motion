@@ -35,6 +35,7 @@ def format_brief(
     fit: dict | None,
     kin: dict | None,
     fit_err: str | None,
+    tokens: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
     integrity = telemetry.get("frame_integrity", {})
@@ -68,6 +69,26 @@ def format_brief(
     else:
         kin_block = "- Kinematics check unavailable (track an explicit ROI with `--roi x,y,w,h` or inspect `kymograph_yt.png` / `kymograph_xt.png`)."
 
+    if tokens:
+        sf = tokens["start_frame"]
+        mf = tokens["mid_frame"]
+        sc = tokens["scrim_estimate"]
+        start_pal = ", ".join(f"`{c['hex']}` ({int(c['share']*100)}%)" for c in sf["palette"][:4])
+        mid_pal = ", ".join(f"`{c['hex']}` ({int(c['share']*100)}%)" for c in mf["palette"][:4])
+        scrim_txt = (
+            f"dim detected (~`{sc['estimated_alpha']*100:.1f}%`, temp `{sc['temp_hint']}`, R−B `{sc['mid_warmth_r_minus_b']}`)"
+            if sc.get("dim_detected")
+            else f"no strong dim detected (luma shift `{sc.get('luma_shift', 0)}`)"
+        )
+        tokens_block = f"""- **Start palette:** {start_pal}
+- **Mid/Open palette:** {mid_pal}
+- **Border / center hex:** start `{sf['border_hex']}` / `{sf['center_hex']}` · mid `{mf['border_hex']}` / `{mf['center_hex']}`
+- **Contrast span (p95−p5):** start `{sf['contrast_span']}` · mid `{mf['contrast_span']}`
+- **Scrim estimate:** {scrim_txt}
+- **Polish reminder:** Match web font family/weight (avoid OS fallback like `Segoe UI`), icon scale, balanced row padding, and gradient brand marks."""
+    else:
+        tokens_block = "- Design token extraction unavailable."
+
     return f"""# MOTION BRIEF — `{video.name}`
 
 > Read this brief **before writing a single line of animation code.** It replaces guesswork with measured telemetry, physics, and mandatory feel checklists.
@@ -100,7 +121,10 @@ def format_brief(
 {physics_block}
 {kin_block}
 
-## 6. Mandatory Build Checklist (Do Not Skip)
+## 6. Design & Polish Tokens (auto-extracted)
+{tokens_block}
+
+## 7. Mandatory Build Checklist (Do Not Skip)
 - [ ] **Assets:** If reference is photographic, generate fresh photographic assets (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
 - [ ] **Clean backgrounds:** Strip animated parts (blades, trucks, numbers, overlays) from generated backgrounds so code owns everything that moves. Visually verify every generated image before wiring in.
 - [ ] **Micro-material triad:** Physical flips/cards MUST include **(a) curved fold/bend**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**.
@@ -171,7 +195,14 @@ def main() -> None:
     if rc == 0 and kin_json.exists():
         kin_data = json.loads(kin_json.read_text(encoding="utf-8"))
 
-    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err)
+    # Step 4: extract_tokens.py (design & surface polish tokens)
+    tok_data = None
+    tok_json = out_dir / "design_tokens.json"
+    rc, out, err = run_step([sys.executable, str(here / "extract_tokens.py"), str(args.video), "-o", str(tok_json)])
+    if rc == 0 and tok_json.exists():
+        tok_data = json.loads(tok_json.read_text(encoding="utf-8"))
+
+    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 

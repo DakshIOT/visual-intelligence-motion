@@ -80,6 +80,10 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - Run the **5 live interactive gesture tests** from [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md): mid-flight grab (velocity preserved), rapid toggle reversal, slow drag vs. fast flick (momentum projection), boundary rubber-band overshoot, and particle swipe/settle.
 - Get **Daksh feel score (1–10)** before calling any motion complete.
 
-### 6. Learn & Update the Repo
-- Log every mistake, measurement correction, new rule, and feel score in [LESSONS.md](LESSONS.md), [DATA.md](DATA.md), and [PRESETS.md](PRESETS.md).
+### 6. Learn & Evolve the Repo (Hermes-Style Persistent Loop)
+- After QA & **Daksh's feel score (1–10)**, record the event, update memory, verify via `self_check.py`, and sync your global skill in **one command**:
+  ```bash
+  python tools/evolve.py --motion "<name>" --feel <1-10> --source "<res/fps>" --physics "<k/c/timing>" --tags "<tag1,tag2>" --note "<mistake & fix>" --sync
+  ```
+- Periodically inspect bloat and recurring failure tags (`python tools/evolve.py --curate`) — compress repeated lessons into crisp invariants or reusable `components/` engines.
 - Commit and push when Daksh asks.

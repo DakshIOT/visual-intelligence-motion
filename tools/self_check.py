@@ -112,6 +112,36 @@ def main() -> None:
         detail = f"rmse {d['pixel_rmse_before']} -> {d['pixel_rmse_after']} ({d['nfev']} evals)"
     record(check("inverse_shader_demo.py", ok, detail))
 
+    # 5b. evolve.py --curate & --dry-run (Hermes-style memory/curator loop)
+    ok, out = run([sys.executable, "tools/evolve.py", "--curate"])
+    detail = ""
+    if ok:
+        d = json.loads(out)
+        ok = d["memory_events"] >= 1
+        detail = f"events={d['memory_events']}, avg_feel={d['avg_feel_score']}, alerts={len(d['curator_alerts'])}"
+    record(check("evolve.py --curate", ok, detail))
+
+    ok, out = run([sys.executable, "tools/evolve.py", "--motion", "DryCheck", "--feel", "8", "--note", "sanity", "--dry-run"])
+    record(check("evolve.py --dry-run", ok and '"dry_run": true' in out, "preview OK" if ok else out[:80]))
+
+    # 5c. extract_tokens.py syntax/import + synthetic video check
+    with tempfile.TemporaryDirectory() as td:
+        syn = Path(td) / "tok.mp4"
+        tok_out = Path(td) / "tok.json"
+        make_cmd = (
+            f"import cv2, numpy as np; "
+            f"w=cv2.VideoWriter(r'{syn}', cv2.VideoWriter_fourcc(*'mp4v'), 30, (64,64)); "
+            f"[w.write(np.full((64,64,3), 245 if i<5 else 205, np.uint8)) for i in range(10)]; w.release()"
+        )
+        ok_mk, _ = run([sys.executable, "-c", make_cmd])
+        ok, out = run([sys.executable, "tools/extract_tokens.py", str(syn), "-o", str(tok_out)]) if ok_mk else (False, "video gen failed")
+        detail = ""
+        if ok:
+            d = json.loads(out)
+            ok = bool(d["scrim_estimate"]["dim_detected"])
+            detail = f"dim={d['scrim_estimate']['estimated_alpha']}, start={d['start_frame']['border_hex']}"
+        record(check("extract_tokens.py", ok, detail))
+
     # 6. Node.js ES module checks for ALL components/
     node_script = """
 import { DampedSpring, PRESETS, exactCriticallyDampedSpring, Inertializer, projectFlickTarget, rubberBand } from './components/spring.js';
@@ -170,7 +200,7 @@ console.log('6/6 JS modules verified');
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "components/spring.js", "tools/zeroframe_test.py"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/spring.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():
