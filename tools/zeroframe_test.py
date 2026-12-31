@@ -77,17 +77,25 @@ def recover_hidden_patch(f_prev: np.ndarray, f_curr: np.ndarray, max_shift: int 
             x0_b, x1_b = x0_a + sx, x1_a + sx
             # Coherent patch pixels agree 100% under true (sx, sy); random background agrees 50%
             agree = (a[y0_a:y1_a, x0_a:x1_a] == b[y0_b:y1_b, x0_b:x1_b]).astype(np.float32)
-            # Local spatial correlation smooths out accidental 50% background matches
+            # Local spatial correlation (7x7) locks onto the true shift robustly
             smooth = cv2.boxFilter(agree, -1, (7, 7), normalize=True)
             peak = float(np.max(smooth))
             if peak > best_score:
                 best_score = peak
                 best_shift = (sx, sy)
-                mask = np.zeros((h, w), dtype=np.float32)
-                mask[y0_b:y1_b, x0_b:x1_b] = smooth
+                # Use 3x3 consensus, keep largest coherent component (drops stray noise specks), then dilate 1px
+                sharp = cv2.boxFilter(agree, -1, (3, 3), normalize=True)
+                core = (sharp >= 0.99).astype(np.uint8)
+                num_l, labels, stats, _ = cv2.connectedComponentsWithStats(core, connectivity=8)
+                if num_l > 1:
+                    best_lbl = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+                    core = (labels == best_lbl).astype(np.uint8)
+                restored = cv2.dilate(core, np.ones((3, 3), np.uint8), iterations=1)
+                mask = np.zeros((h, w), dtype=np.uint8)
+                mask[y0_b:y1_b, x0_b:x1_b] = restored
                 best_match = mask
 
-    return best_shift, (best_match > 0.88).astype(np.uint8)
+    return best_shift, best_match
 
 
 def main() -> None:
