@@ -4,17 +4,17 @@
 
 ### Seeing, understanding, modeling, and coding motion like a human
 
-![Research](https://img.shields.io/badge/research-living-2563eb?style=for-the-badge)
-![Physics](https://img.shields.io/badge/physics%20%26%20math-verified-7c3aed?style=for-the-badge)
-![Vision](https://img.shields.io/badge/computer%20vision-kymograph%20%2B%20flow-0891b2?style=for-the-badge)
-![Stack](https://img.shields.io/badge/Three.js%20·%20GSAP%20·%20Rust%2FWASM-10b981?style=for-the-badge)
-![Skill](https://img.shields.io/badge/agent%20skill-ready-f59e0b?style=for-the-badge)
+![Self-Check](https://img.shields.io/badge/self--check-12%2F12%20passing-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/evolution-v11%20living-2563eb?style=for-the-badge)
+![Feel](https://img.shields.io/badge/Calendar%20Popover-9%2F10%20%E2%AD%90-f59e0b?style=for-the-badge)
+![Physics](https://img.shields.io/badge/physics%20%26%20math-AAA%20%2B%20GGX-7c3aed?style=for-the-badge)
+![Vision](https://img.shields.io/badge/vision-kymograph%20%2B%203f%20diff-0891b2?style=for-the-badge)
 
 **AI samples frames. Humans construct motion.**
 
-*A living research lab, mathematical specification, executable Python toolkit, Rust/WASM physics core, and agent skill for turning reference videos into feel-accurate, interactive UI/3D/particle animations.*
+*A self-evolving, model-agnostic **Visual Intelligence** repo — brain, engine, feel library, and thin agent skill — so **any** coding model (frontier or lightweight/open-weight) can see, measure, feel, and build reference animations into real apps and websites.*
 
-[Architecture](#-architecture) · [Physics & Math](#-physics--motion-math) · [Research](#-research-foundations) · [Rendering Stack](#-rendering-stack) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
+[Architecture](#-architecture) · [Physics & Math](#-physics--motion-math) · [Research](#-research-foundations) · [Evolution Loop](#-self-evolving-loop-hermes-style) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
 
 </div>
 
@@ -30,7 +30,7 @@ Most "video-to-animation" workflows fail for the same reason: a model eyeballs a
 - Illustrated SVG substitutes where the reference is **photographic material** (or flat text sitting over living grass particles).
 - Static shadows, drifted anchors at narrow widths (`320–360px`), or toggle labels tied to target state instead of live progress $p$.
 
-**Core Principle:** *Visualization first. Physics & measurement second. Code third. Human feel test last.*
+**Core Principle:** *This repo is the single source of truth (body, brain, engine & memory). `SKILL.md` is just the thin ignition key so Antigravity, Claude, Cursor, Codex, Qwen, or any other AI workspace runs the exact same feel-first loop.*
 
 ---
 
@@ -42,16 +42,14 @@ Most "video-to-animation" workflows fail for the same reason: a model eyeballs a
 
 ```mermaid
 flowchart LR
-    V["Reference Video (native fps)"] --> P["analyze_motion.py (kymographs, heat, edges, flow)"]
-    P --> G["Optional GPU Layer (CoTracker3, SEA-RAFT, SAM 2/3, RGB-X)"]
-    G --> F["fit_motion.py (Spring ODE & Cubic-Bezier fit)"]
-    F --> S["Dense Motion Spec (templates/motion_spec.template.md)"]
-    S --> A["Fresh Photo Assets (animated parts removed)"]
-    A --> R["Renderer by Physics (Three.js GLSL, GSAP, Motion, Rust-WASM)"]
-    R --> D["diff_viewer.py (SSIM, Edge Error, FLIP, DISTS)"]
-    D --> H["Human Feel Test (1-10)"]
-    H -->|"Log & Refine"| L["LESSONS + DATA + PRESETS + SKILL"]
-    L -.-> P
+    V["Reference Video (native fps)"] --> P["run_pipeline.py (kymographs, 2f/3f heat, flow, VFI gate, tokens)"]
+    P --> F["fit_motion.py --auto-phase + kinematics_check.py (jerk)"]
+    F --> B["MOTION_BRIEF.md (model-agnostic handoff)"]
+    B --> R["components/ + Fresh Assets (Three.js, GSAP, Motion, Rust)"]
+    R --> D["diff_viewer.py (SSIM, Edge Error, FLIP) + 5 Live Gestures"]
+    D --> H["Human Feel Score (1-10)"]
+    H -->|"evolve.py --sync"| M["memory/history.jsonl + LESSONS + DATA + self_check.py"]
+    M -.-> P
 ```
 
 ---
@@ -168,6 +166,18 @@ Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_
 
 ---
 
+## 🧬 Self-Evolving Loop (Hermes-Style)
+
+Inspired by **Hermes Agent** (*Nous Research*), this repo separates **persistent memory** (`memory/history.jsonl`, `DATA.md`, `LESSONS.md`) from **executable procedures** (`SKILL.md`, `tools/`, `components/`) and runs a verification gate on every update:
+
+- **One-command log + check + sync:** `tools/evolve.py` appends feel scores & failure tags, runs `tools/self_check.py`, and syncs the global skill.
+- **Built-in Curator (`--curate`):** monitors file bloat, average feel score, and recurring failure tags (currently flagging **`shading` 3×, `icons` 2×, `material` 2×**).
+- **Evolution Ledger:** See [EVOLUTION.md](EVOLUTION.md) (`v0 → v11`, every real bug caught & fixed).
+- **AAA Game Animation Math:** [research/AAA_GAME_ANIMATION.md](research/AAA_GAME_ANIMATION.md) — **Daniel Holden (*The Orange Duck*)** exact `halflife` critically-damped springs + zero-lag `Inertializer` + future *UI Motion Matching* (`components/spring.js`, `rust/vim-physics/`).
+- **2026 Research Integration:** **ZeroFrame v1.0** (`tools/zeroframe_test.py`), *Machine Intelligence Research* (July 2026), **Motion Prompting** (CVPR), **3-frame differencing** (`motion_heat_3frame.png`), **TJER 2025** duplicate/VFI input gate, and *Sculta / Bob / Rust3D* pure-Rust engine blueprint.
+
+---
+
 ## ⚡ Quick Start
 
 ### 1. Python Phase-1 Toolkit (One-Command Brief — CPU-only, zero GPU needed)
@@ -175,21 +185,29 @@ Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_
 ```bash
 pip install -r tools/requirements.txt
 
-# FASTEST: one command -> kymographs + flow/div/curl + spring/bezier fit + jerk + MOTION_BRIEF.md
+# FASTEST: one command -> kymographs + 2f/3f heat + flow/div/curl + VFI gate
+#          + auto-phase spring/bezier + jerk + design tokens -> MOTION_BRIEF.md
 python tools/run_pipeline.py reference.mp4 -o out/ref
 
-# Hand out/ref/MOTION_BRIEF.md + kymograph_yt.png + contact_sheet.png + motion_heat.png
-# to ANY coding model before it writes code!
+# Hand out/ref/MOTION_BRIEF.md + kymograph_yt.png + contact_sheet.png + motion_heat_3frame.png
+# to ANY coding model (frontier OR lightweight) before it writes code!
 
-# Or run individual steps manually:
-python tools/analyze_motion.py reference.mp4 -o out/ref --slice-x 0.5 --slice-y 0.5
-python tools/fit_motion.py out/ref/trajectory.csv --col cy
-python tools/kinematics_check.py out/ref/trajectory.csv --col cy
-python tools/diff_viewer.py ref_frame.png build_frame.png -o out/diff
+# Run full regression suite (12 checks: Python + JS + SVGs + links + skill sync)
+python tools/self_check.py
+
+# ZeroFrame motion-only sanity test (verifies motion detection on pure noise frames)
+python tools/zeroframe_test.py
+
+# Hermes-style Curator audit & evolution logger
+python tools/evolve.py --curate
+python tools/evolve.py --motion "Name" --feel 9 --source "6s 60fps" --physics "235/25" --tags "polish" --note "What worked & fixed" --sync
 ```
 
-**Verified Pixel Round-Trip Result** *(synthetic 60fps test clip, ground truth `k=235, c=25, t0=0.200s`)*:
-- `analyze_motion.py` (temporal-median background subtraction) → `fit_motion.py` recovered **`k=245.84, c=26.27, t0=0.2011s` (1.1 ms error), $R^2 = 0.99998$, RMSE = `0.00153`**, correctly picking `spring` over `cubic_bezier`.
+**Verified Results:**
+- **Real video (`1080×1080` `60fps` Calendar Popover):** **`7/10` → `9/10 ⭐`** (`PopoverNotchCard.js` extracted & promoted).
+- **Looping clip (`--auto-phase`):** isolated `[0.2167s, 0.8000s]` → **`k=242.42, c=25.91, t0=0.3008s, R²=0.99999`**.
+- **ZeroFrame motion-only test:** recovered exact shift **`[2, 1]`** (`mask_iou = 0.8926`, `passed: true`).
+- **Inverse graphics proof (`inverse_shader_demo.py`):** **`pixel_rmse 0.08065 → 0.00000`** in 20 evals.
 
 ### 2. Rust / WebAssembly Physics Crate (`rust/vim-physics/`)
 
@@ -224,7 +242,7 @@ visual-intelligence-motion/
 ├── AGENT_HANDOFF.md                   # Fast bootstrap card for new sessions
 ├── ARCHITECTURE.md                    # 6-layer system architecture & stack matrix
 ├── LESSONS.md                         # Living post-mortem log & hard rules
-├── EVOLUTION.md                       # Generation changelog (v0 → v10) & bugs fixed
+├── EVOLUTION.md                       # Generation changelog (v0 → v11) & bugs fixed
 ├── DATA.md                            # Experiment dataset table
 ├── PRESETS.md                         # Verified spring & particle presets
 ├── BENCHMARK.md                       # Quantitative rubric & failure taxonomy
