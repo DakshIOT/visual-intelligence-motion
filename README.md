@@ -224,6 +224,7 @@ visual-intelligence-motion/
 ├── AGENT_HANDOFF.md                   # Fast bootstrap card for new sessions
 ├── ARCHITECTURE.md                    # 6-layer system architecture & stack matrix
 ├── LESSONS.md                         # Living post-mortem log & hard rules
+├── EVOLUTION.md                       # Generation changelog (v0 → v10) & bugs fixed
 ├── DATA.md                            # Experiment dataset table
 ├── PRESETS.md                         # Verified spring & particle presets
 ├── BENCHMARK.md                       # Quantitative rubric & failure taxonomy
@@ -262,6 +263,7 @@ visual-intelligence-motion/
 │   ├── kinematics_check.py            # Velocity, accel, jerk & minimum-jerk smoothness
 │   ├── inverse_shader_demo.py         # Pixel → spring/fold/GGX/light recovery proof
 │   ├── zeroframe_test.py              # ZeroFrame-style motion-only sanity benchmark
+│   ├── self_check.py                  # Full regression suite (Python + JS + SVG + links + skill)
 │   └── diff_viewer.py                 # SSIM, Edge Error, FLIP + interactive HTML viewer
 └── rust/vim-physics/
     ├── Cargo.toml                     # Zero-dep core + optional `wasm` feature

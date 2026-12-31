@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""One-command regression & evolution self-check for Visual Intelligence Motion.
+
+Verifies every active layer stays healthy as the brain, engine, and skill evolve:
+  1. Python tools: fit_motion --demo, kinematics_check --demo, zeroframe_test, inverse_shader_demo
+  2. fit_motion --auto-phase on a synthetic looping open+close spring clip
+  3. Node.js runtime verification across ALL ES modules in components/
+  4. All assets/*.svg XML well-formedness & README.md local link integrity
+  5. Optional global Antigravity skill sync check (Windows default path if present)
+
+Usage:
+  python tools/self_check.py
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import re
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GLOBAL_SKILL = Path.home() / ".gemini" / "config" / "skills" / "visual-intelligence-motion"
+
+
+def run(cmd: list[str], cwd: Path | None = None) -> tuple[bool, str]:
+    proc = subprocess.run(cmd, cwd=str(cwd or ROOT), capture_output=True, text=True)
+    return proc.returncode == 0, (proc.stdout + "\n" + proc.stderr).strip()
+
+
+def check(name: str, ok: bool, detail: str = "") -> bool:
+    status = "PASS" if ok else "FAIL"
+    print(f"[{status}] {name}" + (f" — {detail}" if detail else ""))
+    return ok
+
+
+def main() -> None:
+    passed = 0
+    failed = 0
+
+    def record(ok: bool) -> None:
+        nonlocal passed, failed
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+
+    # 1. fit_motion --demo
+    ok, out = run([sys.executable, "tools/fit_motion.py", "--demo"])
+    detail = ""
+    if ok:
+        d = json.loads(out)
+        ok = d["spring"]["r2"] > 0.999 and d["recommended"] == "spring"
+        detail = f"k={d['spring']['stiffness_k']}, c={d['spring']['damping_c']}, R2={d['spring']['r2']}"
+    record(check("fit_motion.py --demo", ok, detail))
+
+    # 2. fit_motion --auto-phase on looping clip
+    with tempfile.TemporaryDirectory() as td:
+        loop_csv = Path(td) / "loop.csv"
+        with loop_csv.open("w", newline="", encoding="utf-8") as fp:
+            w = csv.writer(fp)
+            w.writerow(["t", "cy"])
+            k, c = 235.0, 25.0
+            wn = math.sqrt(k)
+            z = c / (2 * wn)
+            wd = wn * math.sqrt(1 - z * z)
+            for i in range(180):
+                t = i / 60.0
+                dt = t - 0.3 if t < 1.8 else t - 1.8
+                val = 0.0 if dt <= 0 else 1.0 - math.exp(-z * wn * dt) * (math.cos(wd * dt) + (z / math.sqrt(1 - z * z)) * math.sin(wd * dt))
+                p = val if t < 1.8 else 1.0 - val
+                w.writerow([round(t, 5), round(500.0 - p * 200.0, 3)])
+        ok, out = run([sys.executable, "tools/fit_motion.py", str(loop_csv), "--col", "cy", "--auto-phase"])
+        detail = ""
+        if ok:
+            d = json.loads(out)
+            ok = d["phase_window_s"] is not None and d["spring"]["r2"] > 0.999
+            detail = f"phase={d['phase_window_s']}, R2={d['spring']['r2']}"
+        record(check("fit_motion.py --auto-phase (loop)", ok, detail))
+
+    # 3. kinematics_check --demo
+    ok, out = run([sys.executable, "tools/kinematics_check.py", "--demo"])
+    detail = ""
+    if ok:
+        d = json.loads(out)
+        mj_dj = d["minimum_jerk_demo"]["dimensionless_jerk"]
+        lin_dj = d["linear_ramp_demo"]["dimensionless_jerk"]
+        ok = mj_dj > lin_dj  # less negative = smoother
+        detail = f"min_jerk={mj_dj} vs linear={lin_dj}"
+    record(check("kinematics_check.py --demo", ok, detail))
+
+    # 4. zeroframe_test.py
+    ok, out = run([sys.executable, "tools/zeroframe_test.py"])
+    detail = ""
+    if ok:
+        d = json.loads(out)
+        ok = bool(d.get("passed"))
+        detail = f"shift={d['recovered_shift_px']}, IoU={d['mask_iou']}"
+    record(check("zeroframe_test.py", ok, detail))
+
+    # 5. inverse_shader_demo.py
+    ok, out = run([sys.executable, "tools/inverse_shader_demo.py"])
+    detail = ""
+    if ok:
+        d = json.loads(out)
+        ok = d["pixel_rmse_after"] < 1e-3
+        detail = f"rmse {d['pixel_rmse_before']} -> {d['pixel_rmse_after']} ({d['nfev']} evals)"
+    record(check("inverse_shader_demo.py", ok, detail))
+
+    # 6. Node.js ES module checks for ALL components/
+    node_script = """
+import { DampedSpring, PRESETS, exactCriticallyDampedSpring, Inertializer, projectFlickTarget, rubberBand } from './components/spring.js';
+import { computePopoverNotchGeometry, computePopoverFrameState } from './components/PopoverNotchCard.js';
+import { FOLD_VERTEX_SHADER, FOLD_FRAGMENT_SHADER } from './components/CurvedFoldCard.js';
+import { NOTCH_FRAGMENT_SHADER } from './components/LiquidNotchSDF.js';
+import { MaterialParticles, projectIsometric } from './components/MaterialParticles.js';
+import { odometerTransforms } from './components/OdometerDigit.js';
+
+const s = new DampedSpring({ ...PRESETS.popover, initial: 0 });
+s.setTarget(1); for (let i=0;i<120;i++) s.step(1/60);
+if (Math.abs(s.position - 1) > 0.01) throw new Error('spring settle');
+
+const inert = new Inertializer(0.1);
+inert.transition(10, 5, 100, 0);
+const t0 = inert.step(0, 100, 0);
+const t1 = inert.step(1.0, 100, 0);
+if (Math.abs(t0.x - 10) > 1e-5 || Math.abs(t1.x - 100) > 1e-2) throw new Error('inertializer');
+
+const drop = exactCriticallyDampedSpring(0, 0, 100, 0.1, 0.5);
+if (!(drop.x > 95 && drop.x <= 100.01)) throw new Error('exact spring');
+
+const geo = computePopoverNotchGeometry({ containerWidth: 430, calLeft: 24, calTop: 260, calWidth: 382, calHeight: 330, anchorCx: 215, anchorCy: 515, anchorHeight: 41 });
+const st = computePopoverFrameState(0.45);
+if (!geo.pathD.startsWith('M ') || st.contentOpacity !== 0) throw new Error('popover');
+
+const p = new MaterialParticles({ count: 20 });
+p.setHomes(Array.from({length:20}, (_,i)=>[i,i]), { snap: true });
+p.step(1/60, { x: 5, y: 5, vx: 1, vy: 0, active: true });
+if (!FOLD_VERTEX_SHADER || !FOLD_FRAGMENT_SHADER || !NOTCH_FRAGMENT_SHADER) throw new Error('shaders');
+if (projectIsometric(10, 0)[0] !== 8.85) throw new Error('iso');
+if (!odometerTransforms(0.5, 1).blur) throw new Error('odo');
+if (projectFlickTarget(0, 1000, 0.99) < 90 || rubberBand(500, 400, 0.55) >= 400) throw new Error('fluid');
+console.log('6/6 JS modules verified');
+"""
+    ok, out = run(["node", "--input-type=module", "-e", node_script])
+    record(check("components/*.js (Node ESM)", ok, out.splitlines()[-1] if out else ""))
+
+    # 7. SVG XML & README links
+    svgs = sorted((ROOT / "assets").glob("*.svg"))
+    svg_ok = True
+    bad_svg = []
+    for sp in svgs:
+        try:
+            ET.parse(sp)
+        except Exception as exc:
+            svg_ok = False
+            bad_svg.append(f"{sp.name}: {exc}")
+    record(check("assets/*.svg XML", svg_ok, f"{len(svgs)} SVGs valid" if svg_ok else ", ".join(bad_svg)))
+
+    md = (ROOT / "README.md").read_text(encoding="utf-8")
+    links = sorted({l for l in re.findall(r"\]\(([^)#]+)\)", md) if not l.startswith(("http://", "https://", "mailto:"))})
+    broken = [l for l in links if not (ROOT / l).exists()]
+    record(check("README.md local links", not broken, f"{len(links)} checked, broken={broken}"))
+
+    # 8. Optional global skill sync check
+    if GLOBAL_SKILL.exists():
+        drift = []
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "components/spring.js", "tools/zeroframe_test.py"]:
+            src = ROOT / rel
+            dst = GLOBAL_SKILL / rel
+            if not dst.exists() or src.read_bytes() != dst.read_bytes():
+                drift.append(rel)
+        record(check("Global skill sync", not drift, "in sync" if not drift else f"out of sync: {drift}"))
+    else:
+        print("[SKIP] Global skill sync — folder not found on this machine")
+
+    print(f"\nSummary: {passed} passed, {failed} failed")
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
