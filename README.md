@@ -4,17 +4,17 @@
 
 ### Seeing, understanding, modeling, and coding motion like a human
 
-![Self-Check](https://img.shields.io/badge/self--check-12%2F12%20passing-10b981?style=for-the-badge)
-![Version](https://img.shields.io/badge/evolution-v11%20living-2563eb?style=for-the-badge)
-![Feel](https://img.shields.io/badge/Calendar%20Popover-9%2F10%20%E2%AD%90-f59e0b?style=for-the-badge)
-![Physics](https://img.shields.io/badge/physics%20%26%20math-AAA%20%2B%20GGX-7c3aed?style=for-the-badge)
-![Vision](https://img.shields.io/badge/vision-kymograph%20%2B%203f%20diff-0891b2?style=for-the-badge)
+![Self-Check](https://img.shields.io/badge/self--check-16%2F16%20passing-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/evolution-v15%20living-2563eb?style=for-the-badge)
+![Engines](https://img.shields.io/badge/feel%20engines-8%20%E2%86%92%20%E2%88%9E-0891b2?style=for-the-badge)
+![Calendar](https://img.shields.io/badge/Calendar%20Popover-9%2F10%20%E2%AD%90-f59e0b?style=for-the-badge)
+![VELUM](https://img.shields.io/badge/VELUM%202026-9%2F10%20%E2%AD%90-7c3aed?style=for-the-badge)
 
 **AI samples frames. Humans construct motion.**
 
-*A self-evolving, model-agnostic **Visual Intelligence** repo — brain, engine, feel library, and thin agent skill — so **any** coding model (frontier or lightweight/open-weight) can see, measure, feel, and build reference animations into real apps and websites.*
+*A self-evolving, model-agnostic **Visual Intelligence** repo — brain, infinite feel-engine library, auto language/stack selector, hybrid asset planner, and thin agent skill — so **any** coding model (frontier or lightweight/open-weight) can see, measure, feel, and build reference animations into real apps and websites.*
 
-[Architecture](#-architecture) · [Physics & Math](#-physics--motion-math) · [Research](#-research-foundations) · [Evolution Loop](#-self-evolving-loop-hermes-style) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
+[Architecture](#-architecture) · [v15 Loop](#-v15-self-evolving-motion-os) · [Physics & Math](#-physics--motion-math) · [Infinite Engines](#-infinite-feel-engine-library-components) · [Stack & Assets](#-auto-stack--hybrid-asset-strategy) · [Knowledge Canon](#-knowledge-canon--research) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
 
 </div>
 
@@ -34,6 +34,18 @@ Most "video-to-animation" workflows fail for the same reason: a model eyeballs a
 
 ---
 
+## 🚀 v15 Self-Evolving Motion OS
+
+![v15 Self-Evolving Motion OS — Infinite Engines, Any Language, Hybrid Assets](assets/infinite_evolution_loop.svg)
+
+Every `python tools/run_pipeline.py` run now emits a complete **`MOTION_BRIEF.md` (§1–§9)** so even lightweight coding models get:
+1. **Perceived Physics (§1–§6):** kymographs, 2f/3f motion heat, divergence/curl/coherence, VFI/duplicate frame-integrity gate, auto-phase spring/bezier fit, jerk smoothness, and extracted color/scrim polish tokens.
+2. **Engine Routing (§7):** `tools/engine_registry.py` matches `components/registry.json` — or flags **`NEW_ENGINE_GAP`** so the library keeps growing infinitely.
+3. **Language & Stack Selection (§8):** `tools/stack_selector.py` picks the best stack *per target app or site* (`TS+R3F+GLSL`, `JS+SVG`, `Canvas2D`, `Swift+Metal`, `Kotlin+AGSL`, `Flutter/Impeller`, `RN+Skia`, `Rust→WASM`, `C++/C#`, `Python`).
+4. **Hybrid Asset Plan (§9):** `tools/asset_planner.py` separates **image-model pixels** (photos, textures, die-cut props) from **vector icons** and **code-owned motion/light** (*No-Doubling Law*).
+
+---
+
 ## 🏗️ Architecture
 
 ![Visual Intelligence Motion — 6-Layer Closed-Loop Architecture](assets/pipeline_architecture.svg)
@@ -42,13 +54,13 @@ Most "video-to-animation" workflows fail for the same reason: a model eyeballs a
 
 ```mermaid
 flowchart LR
-    V["Reference Video (native fps)"] --> P["run_pipeline.py (kymographs, 2f/3f heat, flow, VFI gate, tokens)"]
+    V["Reference Video (Inspora / User)"] --> P["run_pipeline.py (kymographs, 2f/3f heat, flow, VFI gate, tokens)"]
     P --> F["fit_motion.py --auto-phase + kinematics_check.py (jerk)"]
-    F --> B["MOTION_BRIEF.md (model-agnostic handoff)"]
-    B --> R["components/ + Fresh Assets (Three.js, GSAP, Motion, Rust)"]
-    R --> D["diff_viewer.py (SSIM, Edge Error, FLIP) + 5 Live Gestures"]
-    D --> H["Human Feel Score (1-10)"]
-    H -->|"evolve.py --sync"| M["memory/history.jsonl + LESSONS + DATA + self_check.py"]
+    F --> B["MOTION_BRIEF.md §1–§9 (registry + stack_selector + asset_planner)"]
+    B --> R["components/ (8 → ∞) + Vectors + Image-Model Assets"]
+    R --> D["Browser QA (desktop + 390px) + diff_viewer.py + 5 Live Gestures"]
+    D --> H["Human Feel Score (1–10)"]
+    H -->|"evolve.py --engine --sync"| M["registry.json + history.jsonl + LESSONS + self_check.py (16/16)"]
     M -.-> P
 ```
 
@@ -130,7 +142,33 @@ Starting from a **wrong flat/matte/mis-lit guess** (`k=75` vs `140`, `c=22` vs `
 
 ---
 
-## 📚 Research Foundations
+## 🧩 Infinite Feel Engine Library (`components/`)
+
+No fixed cap — every motion pattern that solves a real clip graduates into **[components/registry.json](components/registry.json)** via `tools/engine_registry.py --add` and is dynamically checked in Node ESM by `tools/self_check.py`.
+
+| Engine | Status | Best Feel | What It Solves |
+|---|---|---|---|
+| [spring.js](components/spring.js) | `core` | `9/10` | RK4 `DampedSpring`, Daniel Holden `exactCriticallyDampedSpring` (`halflife`), `Inertializer`, **Freya `expDecay`**, **IQ `smoothMinPoly`**, **Bridson `curlNoise2D`**, `minimumJerk`, `projectFlickTarget`, `rubberBand` |
+| [PopoverNotchCard.js](components/PopoverNotchCard.js) | `verified` | **`9/10` ⭐** | Single-element concave U-lobe popover SVG + delayed content fade (`p: 0.54 → 0.92`) + stacking escape |
+| [TopoGlyphField.js](components/TopoGlyphField.js) | `verified` | **`9/10` ⭐** | 3-octave FBM topographic ASCII/brand-letter field, 5-tier ramp, `13.5 Hz` random churn, cursor wake & exclusion zones |
+| [PopUpBookFold.js](components/PopUpBookFold.js) | `untested` *(live v4)* | pending | Rigid-origami floor apex (`r = S/cos(θ/2)`), `pageAnglesHalfFan`, `OrthographicCamera` 32° iso card projection, `96.5%` settlement gate & **GLSL `PAPER_FRAGMENT_SHADER`** (`uReveal` ink→wash + hatching) |
+| [CurvedFoldCard.js](components/CurvedFoldCard.js) | `untested` | pending | Three.js subdivided curved fold mesh, analytic normals, GGX glare, Schlick Fresnel & lift shadow |
+| [LiquidNotchSDF.js](components/LiquidNotchSDF.js) | `untested` | pending | Infinite-resolution GLSL `smin` gooey notch, morphing pill & optical penumbra |
+| [MaterialParticles.js](components/MaterialParticles.js) | `untested` | pending | Ground-plane isometric particles, sorted-axis morph, velocity fling & Canvas2D fallback |
+| [OdometerDigit.js](components/OdometerDigit.js) | `untested` | pending | Single-step vertical digit roll with edge fade mask (keeps `$`, `,`, `.` static) |
+
+---
+
+## 🎯 Auto Stack & Hybrid Asset Strategy
+
+- **Language & Renderer Selector ([research/STACK_DECISION_MATRIX.md](research/STACK_DECISION_MATRIX.md)):** *Math is the real language of motion; languages are delivery trucks.* `tools/stack_selector.py` routes `web-react` + 3D/shaders → **TS + R3F / Three.js + GLSL** (proven in `Dksie09/unfold`), simple popovers → **JS + SVG + `spring.js`**, crisp glyph fields → **Canvas2D**, 15k+ physics → **Rust → WASM + WebGPU**, iOS → **SwiftUI + Metal**, Android → **Compose + AGSL**.
+- **Hybrid Asset Planner ([research/ASSET_GENERATION.md](research/ASSET_GENERATION.md)):** **Code owns motion, light & folds. Vectors own crisp UI icons. Image models (pluggable: Nano Banana, Gemini API, Flux/ComfyUI) own rich pixels & die-cut props.** `tools/asset_planner.py` emits pure-`#FFFFFF` cutout prompts, auto-grounding rules, and **No-Doubling** guardrails.
+
+---
+
+## 📚 Knowledge Canon & Research
+
+See **[research/KNOWLEDGE_CANON.md](research/KNOWLEDGE_CANON.md)** for the full living index connecting **human vision neuroscience** (*Beta vs. Phi*, *Flash-Lag Effect*, *Smooth Pursuit*, *Disney's 12 Principles*), **real-time physics** (*XPBD / Ten Minute Physics*, *Bridson Curl Noise*, *Freya Holmér `expDecay`*, *Inigo Quilez `smin`*), **2024–2026 papers** (*PhysGaussian*, *Spring-Gaus*, *Track4Gen*, *AllTracker*, *CoTracker3*, *V-JEPA 2*), **design engineering taste** (*Rauno Freiberg*, *Emil Kowalski*), **classic books**, and **interactive YouTube labs**.
 
 Full citations, takeaways, and ecosystem comparisons live in [research/RESEARCH_PAPERS.md](research/RESEARCH_PAPERS.md) and [VIDEO_MODELS.md](VIDEO_MODELS.md).
 
@@ -172,7 +210,8 @@ Inspired by **Hermes Agent** (*Nous Research*), this repo separates **persistent
 
 - **One-command log + check + sync:** `tools/evolve.py` appends feel scores & failure tags, runs `tools/self_check.py`, and syncs the global skill.
 - **Built-in Curator (`--curate`):** monitors file bloat, average feel score, and recurring failure tags (currently flagging **`shading` 3×, `icons` 2×, `material` 2×**).
-- **Evolution Ledger:** See [EVOLUTION.md](EVOLUTION.md) (`v0 → v11`, every real bug caught & fixed).
+- **Evolution Ledger:** See [EVOLUTION.md](EVOLUTION.md) (`v0 → v15`, every real bug caught & fixed — including the `300×150` WebGL startup blur invariant!).
+- **Curated Benchmark Source:** **[Inspora Motion](https://www.inspora.design/?category=Motion)** — 2-tier live queue in [DATA.md](DATA.md) (Tier 1 tests existing untested engines; Tier 2 queues 9 `NEW_ENGINE_GAP` primitives).
 - **AAA Game Animation Math:** [research/AAA_GAME_ANIMATION.md](research/AAA_GAME_ANIMATION.md) — **Daniel Holden (*The Orange Duck*)** exact `halflife` critically-damped springs + zero-lag `Inertializer` + future *UI Motion Matching* (`components/spring.js`, `rust/vim-physics/`).
 - **2026 Research Integration:** **ZeroFrame v1.0** (`tools/zeroframe_test.py`), *Machine Intelligence Research* (July 2026), **Motion Prompting** (CVPR), **3-frame differencing** (`motion_heat_3frame.png`), **TJER 2025** duplicate/VFI input gate, and *Sculta / Bob / Rust3D* pure-Rust engine blueprint.
 
@@ -186,13 +225,15 @@ Inspired by **Hermes Agent** (*Nous Research*), this repo separates **persistent
 pip install -r tools/requirements.txt
 
 # FASTEST: one command -> kymographs + 2f/3f heat + flow/div/curl + VFI gate
-#          + auto-phase spring/bezier + jerk + design tokens -> MOTION_BRIEF.md
-python tools/run_pipeline.py reference.mp4 -o out/ref
+#          + auto-phase spring/bezier + jerk + tokens + registry + stack + asset plan -> MOTION_BRIEF.md
+python tools/run_pipeline.py reference.mp4 -o out/ref --target web-react --hint "3d origami pop-up book"
 
-# Hand out/ref/MOTION_BRIEF.md + kymograph_yt.png + contact_sheet.png + motion_heat_3frame.png
-# to ANY coding model (frontier OR lightweight) before it writes code!
+# Query our self-evolving engine registry, stack selector, and hybrid asset planner directly
+python tools/engine_registry.py --match "liquid gooey dynamic island pill"
+python tools/stack_selector.py --target ios --motion "liquid gooey card flip"
+python tools/asset_planner.py --motion "referral bonus photo card flip with coins"
 
-# Run full regression suite (12 checks: Python + JS + SVGs + links + skill sync)
+# Run full regression suite (16 checks: Python + 8 JS engines + SVGs + links + skill sync)
 python tools/self_check.py
 
 # ZeroFrame motion-only sanity test (verifies motion detection on pure noise frames)
@@ -227,6 +268,7 @@ wasm-pack build --target web -- --features wasm    # browser ESM module
 |---|---|---|---|---|
 | **Calendar Popover** | 6s @ 60fps (`1080×1080`) | `235/25` ($\zeta=0.815$), ~2px overshoot, jerk `-2.782` | Concave U-lobe notch (`83/53px`), 12 rings on top, delayed fade `p:0.54→0.92`, `Inter` polish | **`9/10` ⭐** |
 | **VELUM 2026 Weather Card** | 10.3s @ 57fps (`1542×1266`) | `43×54` grid (`20px` FFT), `~28fps` stepped, `halflife 0.08s` cursor spring | 3f heat traced cursor + exclusion zones, **`V E L U M` shoreline ramp**, fast random inner churn (`13.5 Hz`) | **`9/10` ⭐** |
+| **Interactive folding rooms** *(Inspora #1 + `Dksie09/unfold` study)* | 9.42s @ 60fps (`1772×1554`, `41` dupes caught) | `633–733ms` turns, `halflife 0.145s`, `32°` ortho pitch | Exact `floorApex` origami match, **Engine #8 `PopUpBookFold.js`**, GLSL `uReveal` ink→wash shader, `2×` HiDPI startup fix | awaiting score |
 | **Calendar Roll** | 5s @ 60fps | `~0.7s` roll → `0.4s` odometer | Strict phase separation, cylinder lip growth, camera zoom separated | pending |
 | **Referral Bonus Split** | 5s @ 60fps | `55/13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s` | Single `p`, fresh photo bills, medallion crossfade, fold + glare + dynamic shadow | pending |
 | **Energy Cards v1 → v2** | 16.8s @ 60fps | GSAP `16.8s`, Three.js `2,600` pts/card, `k=0.042 d=0.845`, `R=0.34W` | Bladeless turbines, truckless depot, 3-stop day→dusk→night, value-change burst | pending |
@@ -243,19 +285,23 @@ visual-intelligence-motion/
 ├── AGENT_HANDOFF.md                   # Fast bootstrap card for new sessions
 ├── ARCHITECTURE.md                    # 6-layer system architecture & stack matrix
 ├── LESSONS.md                         # Living post-mortem log & hard rules
-├── EVOLUTION.md                       # Generation changelog (v0 → v11) & bugs fixed
+├── EVOLUTION.md                       # Generation changelog (v0 → v15) & bugs fixed
 ├── DATA.md                            # Experiment dataset table
 ├── PRESETS.md                         # Verified spring & particle presets
 ├── BENCHMARK.md                       # Quantitative rubric & failure taxonomy
 ├── HUGGINGFACE.md                     # Open vision/flow/segmentation/IID models
 ├── VIDEO_MODELS.md                    # Video DiT notes & WebGPU limits
 ├── assets/
+│   ├── infinite_evolution_loop.svg    # v15 self-evolving Motion OS overview
 │   ├── pipeline_architecture.svg      # 6-layer closed-loop diagram
 │   ├── spring_regimes.svg             # Analytical step-response curves (all 6 presets)
 │   ├── fold_glare_geometry.svg        # Fold bulge, analytic normals, GGX glare, shadow
 │   ├── zero_to_motion.svg             # 0s & 1s → Video DiT vs. Inverse Graphics bridge
 │   └── inverse_graphics_result.png    # Verified pixel-to-physics/shader recovery grid
 ├── research/
+│   ├── KNOWLEDGE_CANON.md             # Vision neuroscience, XPBD, Curl Noise, books & YouTube
+│   ├── STACK_DECISION_MATRIX.md       # Per-app/site language & renderer routing matrix
+│   ├── ASSET_GENERATION.md            # Hybrid code + SVG + image-model asset playbook
 │   ├── RESEARCH_PAPERS.md             # Vision science, SOTA models, metrics, repos
 │   ├── PHYSICS_AND_MATH.md            # ODEs, RK4, Bezier, fold, GGX, shadows, homography
 │   ├── INTERACTION_AND_FLUID.md       # Jerk, div/curl fields, flick projection, rubber-band
@@ -270,7 +316,9 @@ visual-intelligence-motion/
 │   └── motion_spec.template.md        # Pre-code dense motion spec template
 ├── components/
 │   ├── README.md                      # Reusable feel-engine library guide
-│   ├── spring.js                      # DampedSpring (RK4), exact halflife, Inertializer
+│   ├── registry.json                  # Machine-readable catalog (8 engines → ∞)
+│   ├── spring.js                      # DampedSpring, exact halflife, Inertializer, expDecay, smin, curlNoise2D
+│   ├── PopUpBookFold.js               # Origami floor apex, half-fan, ortho iso & GLSL paper reveal shader
 │   ├── PopoverNotchCard.js            # 9/10 verified concave notch popover + delayed fade
 │   ├── TopoGlyphField.js              # 9/10 verified FBM weather-glyph field + wake trails
 │   ├── CurvedFoldCard.js              # Three.js fold + analytic normals + GGX + shadow
@@ -279,7 +327,10 @@ visual-intelligence-motion/
 │   └── OdometerDigit.js               # Single-step digit roll with fade/blur mask
 ├── tools/
 │   ├── requirements.txt               # Phase-1 CPU deps + optional Phase-2/3 notes
-│   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md
+│   ├── run_pipeline.py                # ONE-COMMAND orchestrator -> MOTION_BRIEF.md (§1–§9)
+│   ├── engine_registry.py             # Auto-match, NEW_ENGINE_GAP detection & --add scaler
+│   ├── stack_selector.py              # Best language/shader/library router per app or site
+│   ├── asset_planner.py               # Hybrid image-model vs. vector vs. code planner
 │   ├── analyze_motion.py              # Kymographs, 2f/3f heat, flow/div/curl, VFI gate, CSV
 │   ├── extract_tokens.py              # Palette, scrim, contrast & warmth polish tokens
 │   ├── fit_motion.py                  # Analytical spring & cubic-bezier optimizer

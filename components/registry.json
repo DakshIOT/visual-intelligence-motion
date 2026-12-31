@@ -45,7 +45,10 @@
         "projectFlickTarget",
         "rubberBand",
         "computeContactShadow",
-        "clamp"
+        "clamp",
+        "expDecay",
+        "smoothMinPoly",
+        "curlNoise2D"
       ],
       "origin_motion": "core-kernel"
     },

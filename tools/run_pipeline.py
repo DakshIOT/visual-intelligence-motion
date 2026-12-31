@@ -24,6 +24,7 @@ from pathlib import Path
 
 from engine_registry import match_engines
 from stack_selector import select_stack
+from asset_planner import plan_assets
 
 
 def run_step(cmd: list[str]) -> tuple[int, str, str]:
@@ -41,6 +42,7 @@ def format_brief(
     tokens: dict | None = None,
     engine_match: dict | None = None,
     stack_rec: dict | None = None,
+    asset_plan: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
     integrity = telemetry.get("frame_integrity", {})
@@ -121,6 +123,25 @@ def format_brief(
     else:
         stack_block = "- Stack selector unavailable (run `python tools/stack_selector.py --target web-react --motion \"...\"`)."
 
+    if asset_plan:
+        gen_items = asset_plan.get("generate_with_image_model", [])
+        gen_lines = "\n".join(
+            f"  - **`{g['slot']}`** ({g['aspect_ratio']}, bg: `{g['background']}`): `{g['prompt_template']}`"
+            for g in gen_items
+        ) or "  - None required (code-only / vector-first)."
+        vec_lines = "\n".join(f"  - {v}" for v in asset_plan.get("use_vector_icons", [])) or "  - Standard UI icons as needed."
+        code_lines = "\n".join(f"  - {c}" for c in asset_plan.get("keep_strictly_in_code", []))
+        asset_block = f"""- **Strategy:** **`{asset_plan['strategy']}`**
+- **Generate with image model:**
+{gen_lines}
+- **Use crisp SVG/vector icons:**
+{vec_lines}
+- **Keep strictly in code (No-Doubling Law):**
+{code_lines}
+- **Fallback (if no image tool):** {asset_plan['fallback_if_no_image_model']}"""
+    else:
+        asset_block = "- Asset planner unavailable (run `python tools/asset_planner.py --motion \"...\"`)."
+
     return f"""# MOTION BRIEF — `{video.name}`
 
 > Read this brief **before writing a single line of animation code.** It replaces guesswork with measured telemetry, physics, and mandatory feel checklists.
@@ -162,7 +183,10 @@ def format_brief(
 ## 8. Recommended Language & Stack (`tools/stack_selector.py`)
 {stack_block}
 
-## 9. Mandatory Build Checklist (Do Not Skip)
+## 9. Hybrid Asset Plan (`tools/asset_planner.py`)
+{asset_block}
+
+## 10. Mandatory Build Checklist (Do Not Skip)
 - [ ] **Assets:** If reference is photographic, generate fresh photographic assets (flat front-on, exact text, stated aspect ratio) — never substitute illustrated SVG/CSS shapes.
 - [ ] **Clean backgrounds:** Strip animated parts (blades, trucks, numbers, overlays) from generated backgrounds so code owns everything that moves. Visually verify every generated image before wiring in.
 - [ ] **Micro-material triad:** Physical flips/cards MUST include **(a) curved fold/bend**, **(b) angle-driven glare & raking light (never time-driven)**, and **(c) lift/overlap-driven dynamic shadows**.
@@ -251,7 +275,10 @@ def main() -> None:
     # Step 6: Auto-select best language & rendering stack for target app/site
     stack_rec = select_stack(target=args.target, motion_desc=query_hint, flow_hint=flow_hint, particles=args.particles)
 
-    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec)
+    # Step 7: Hybrid asset plan (image model vs. vector icons vs. strictly code)
+    asset_plan = plan_assets(motion_desc=query_hint, tokens=tok_data)
+
+    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec, asset_plan)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 

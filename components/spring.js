@@ -167,3 +167,30 @@ export class Inertializer {
     };
   }
 }
+
+/**
+ * Freya Holmer frame-rate-independent exponential smoothing.
+ * Replaces broken `lerp(a, b, k * dt)`. Typical `decay` values: 1 (slow) .. 25 (snappy).
+ */
+export function expDecay(a, b, decay, dt) {
+  return b + (a - b) * Math.exp(-decay * Math.max(0, dt));
+}
+
+/**
+ * Inigo Quilez polynomial smooth minimum (`smin`) for gooey/liquid unions in JS, Canvas2D & layout math.
+ */
+export function smoothMinPoly(a, b, k = 16) {
+  const h = clamp(0.5 + (0.5 * (b - a)) / Math.max(k, 1e-6), 0, 1);
+  return b * (1 - h) + a * h - k * h * (1 - h);
+}
+
+/**
+ * Robert Bridson (2007) 2D divergence-free curl-noise velocity field: (d psi / dy, -d psi / dx).
+ * Produces organic incompressible swirl flow for particles, smoke & weather fields with zero clumping.
+ */
+export function curlNoise2D(x, y, noiseFn, eps = 0.01) {
+  const inv = 1 / (2 * Math.max(eps, 1e-6));
+  const dpdx = (noiseFn(x + eps, y) - noiseFn(x - eps, y)) * inv;
+  const dpdy = (noiseFn(x, y + eps) - noiseFn(x, y - eps)) * inv;
+  return [dpdy, -dpdx];
+}

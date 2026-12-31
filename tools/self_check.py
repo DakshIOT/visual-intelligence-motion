@@ -174,6 +174,17 @@ def main() -> None:
         s_detail = f"react->{d1['shader_language'][:4]}, ios->{d2['primary_language']}, 30k->{d3['compute_language'][:12]}"
     record(check("stack_selector.py (multi-target)", s_ok, s_detail))
 
+    # 5f. asset_planner.py — hybrid code vs. image-model asset strategy
+    ok_a1, out_a1 = run([sys.executable, "tools/asset_planner.py", "--motion", "referral bonus photo card flip with coins"])
+    ok_a2, out_a2 = run([sys.executable, "tools/asset_planner.py", "--motion", "clean weather ascii glyph card"])
+    a_ok = False
+    a_detail = ""
+    if ok_a1 and ok_a2:
+        da1, da2 = json.loads(out_a1), json.loads(out_a2)
+        a_ok = (da1["strategy"] in ("hybrid", "asset-heavy") and len(da1["generate_with_image_model"]) >= 1) and (da2["strategy"] == "code-only")
+        a_detail = f"photo->{da1['strategy']}({len(da1['generate_with_image_model'])}), ascii->{da2['strategy']}"
+    record(check("asset_planner.py (hybrid routing)", a_ok, a_detail))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -245,7 +256,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "research/STACK_DECISION_MATRIX.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

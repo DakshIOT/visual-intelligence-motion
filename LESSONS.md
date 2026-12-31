@@ -80,3 +80,8 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
   5. **Wobbly `Line2` edges & procedural texture baking after font load**: zero static PNG assets.
   6. **App-appropriate stack selection (`tools/stack_selector.py`)**: don't force one language everywhere — match `TS+R3F+GLSL` for rich 3D web apps, `JS+SVG` for simple popovers, `Canvas2D` for crisp glyph fields, `Swift+Metal` for iOS, `Kotlin+AGSL` for Android, `Rust->WASM` for 15k+ physics sims, and `Python` for video perception!
 - **Failure tags reinforced:** `shading`, `material`, `desync`, `polish`.
+
+## WebGL Initial-Load Blur Trap (`folding-rooms-replica` v4, 2027-01-01)
+- **Bug:** Attaching `resize()` only to `window.addEventListener('resize', resize)` without calling it immediately on startup caused Three.js to keep its default **`300×150` px** internal buffer stretched across Daksh's full screen (blurring diagonal pen hatching into blue dots). Browser QA initially masked it because it resized the viewport before screenshotting!
+- **Invariant / Fix:** Always call `renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); resize();` **immediately after creating `WebGLRenderer`**, use `2×` supersampled HiDPI Canvas2D textures (`ctx.scale(2, 2)`) with `LinearMipmapLinearFilter` + anisotropy, and run initial-load visual QA **without** resizing first.
+- **Failure tag:** `polish`.
