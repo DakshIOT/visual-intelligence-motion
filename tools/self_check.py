@@ -150,6 +150,7 @@ import { FOLD_VERTEX_SHADER, FOLD_FRAGMENT_SHADER } from './components/CurvedFol
 import { NOTCH_FRAGMENT_SHADER } from './components/LiquidNotchSDF.js';
 import { MaterialParticles, projectIsometric } from './components/MaterialParticles.js';
 import { odometerTransforms } from './components/OdometerDigit.js';
+import { fbm, classifyFieldCell } from './components/TopoGlyphField.js';
 
 const s = new DampedSpring({ ...PRESETS.popover, initial: 0 });
 s.setTarget(1); for (let i=0;i<120;i++) s.step(1/60);
@@ -175,7 +176,10 @@ if (!FOLD_VERTEX_SHADER || !FOLD_FRAGMENT_SHADER || !NOTCH_FRAGMENT_SHADER) thro
 if (projectIsometric(10, 0)[0] !== 8.85) throw new Error('iso');
 if (!odometerTransforms(0.5, 1).blur) throw new Error('odo');
 if (projectFlickTarget(0, 1000, 0.99) < 90 || rubberBand(500, 400, 0.55) >= 400) throw new Error('fluid');
-console.log('6/6 JS modules verified');
+const fval = fbm(1.2, 2.3);
+const gShore = classifyFieldCell(0.41, 4, 5, 1.0, 0.5, ['V','E','L','U','M']);
+if (!(fval > 0 && fval < 1.2) || !gShore || gShore.tier !== 1) throw new Error('topo glyph');
+console.log('7/7 JS modules verified');
 """
     ok, out = run(["node", "--input-type=module", "-e", node_script])
     record(check("components/*.js (Node ESM)", ok, out.splitlines()[-1] if out else ""))

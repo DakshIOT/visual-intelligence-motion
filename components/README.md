@@ -6,6 +6,7 @@ Parameterized, dependency-minimal ES modules built from real post-mortems in [LE
 |---|---|---|
 | [spring.js](spring.js) | `DampedSpring` (RK4), **`exactCriticallyDampedSpring` (`halflife`)**, **`Inertializer`** (AAA zero-lag blend), `PRESETS`, `phaseProgress`, `minimumJerk`, `projectFlickTarget`, `rubberBand`, `computeContactShadow` | None |
 | [PopoverNotchCard.js](PopoverNotchCard.js) | **9/10 verified** single-element concave U-lobe popover SVG path + delayed content fade (`p: 0.54 → 0.92`) + anchor swap & ripple state | None |
+| [TopoGlyphField.js](TopoGlyphField.js) | **9/10 verified** FBM topographic ASCII/brand-letter weather field, fast random inner-glyph churn, wake trails, ripples & exclusion zones | None (imports `spring.js`) |
 | [CurvedFoldCard.js](CurvedFoldCard.js) | Subdivided paper/card flip mesh, parabolic bulge, analytic normals, double-sided swap, angle-driven GGX glare + Schlick Fresnel + lift shadow | Pass-in `THREE` |
 | [LiquidNotchSDF.js](LiquidNotchSDF.js) | Infinite-resolution fragment-shader `smin` notch/lobe + analytical AA + soft penumbra (zero `320–600px` desync) | Pass-in `THREE` |
 | [MaterialParticles.js](MaterialParticles.js) | Isometric ground-plane basis, sorted-axis morph pairing, frame-rate-normalized damping, pointer repel + velocity fling, burst + Canvas2D fallback | None |

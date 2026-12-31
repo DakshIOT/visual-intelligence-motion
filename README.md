@@ -226,6 +226,7 @@ wasm-pack build --target web -- --features wasm    # browser ESM module
 | Experiment | Source | Fitted / Measured Physics | Key Breakthrough | Feel |
 |---|---|---|---|---|
 | **Calendar Popover** | 6s @ 60fps (`1080×1080`) | `235/25` ($\zeta=0.815$), ~2px overshoot, jerk `-2.782` | Concave U-lobe notch (`83/53px`), 12 rings on top, delayed fade `p:0.54→0.92`, `Inter` polish | **`9/10` ⭐** |
+| **VELUM 2026 Weather Card** | 10.3s @ 57fps (`1542×1266`) | `43×54` grid (`20px` FFT), `~28fps` stepped, `halflife 0.08s` cursor spring | 3f heat traced cursor + exclusion zones, **`V E L U M` shoreline ramp**, fast random inner churn (`13.5 Hz`) | **`9/10` ⭐** |
 | **Calendar Roll** | 5s @ 60fps | `~0.7s` roll → `0.4s` odometer | Strict phase separation, cylinder lip growth, camera zoom separated | pending |
 | **Referral Bonus Split** | 5s @ 60fps | `55/13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s` | Single `p`, fresh photo bills, medallion crossfade, fold + glare + dynamic shadow | pending |
 | **Energy Cards v1 → v2** | 16.8s @ 60fps | GSAP `16.8s`, Three.js `2,600` pts/card, `k=0.042 d=0.845`, `R=0.34W` | Bladeless turbines, truckless depot, 3-stop day→dusk→night, value-change burst | pending |
@@ -271,6 +272,7 @@ visual-intelligence-motion/
 │   ├── README.md                      # Reusable feel-engine library guide
 │   ├── spring.js                      # DampedSpring (RK4), exact halflife, Inertializer
 │   ├── PopoverNotchCard.js            # 9/10 verified concave notch popover + delayed fade
+│   ├── TopoGlyphField.js              # 9/10 verified FBM weather-glyph field + wake trails
 │   ├── CurvedFoldCard.js              # Three.js fold + analytic normals + GGX + shadow
 │   ├── LiquidNotchSDF.js              # Infinite-res SDF smin notch/lobe shader
 │   ├── MaterialParticles.js           # Ground-plane particles, morph sort, Canvas2D fallback

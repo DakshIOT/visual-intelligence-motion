@@ -156,15 +156,16 @@ def append_evolution(args: argparse.Namespace) -> dict:
 
     print(f"Logged evolution event for '{args.motion}' ({args.feel}/10).")
 
+    # Sync global skill BEFORE running self_check so sync verification reflects this update
+    if args.sync:
+        sync_global_skill()
+
     # Offline verification gate (like Hermes GEPA check)
     if not args.skip_check:
         rc = subprocess.run([sys.executable, str(ROOT / "tools" / "self_check.py")], cwd=str(ROOT)).returncode
         if rc != 0:
             print("WARNING: self_check.py failed after evolution update — inspect before pushing!")
             raise SystemExit(rc)
-
-    if args.sync:
-        sync_global_skill()
 
     print("\nCurator summary:")
     print(json.dumps(curate_report(), indent=2))
