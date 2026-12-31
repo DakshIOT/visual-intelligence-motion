@@ -239,6 +239,7 @@ visual-intelligence-motion/
 │   ├── RESEARCH_PAPERS.md             # Vision science, SOTA models, metrics, repos
 │   ├── PHYSICS_AND_MATH.md            # ODEs, RK4, Bezier, fold, GGX, shadows, homography
 │   ├── INTERACTION_AND_FLUID.md       # Jerk, div/curl fields, flick projection, rubber-band
+│   ├── AAA_GAME_ANIMATION.md          # Inertialization, exact halflife springs, Motion Matching
 │   ├── HOW_VIDEO_MODELS_WORK.md       # 0s & 1s, GPUs, 3D VAE, DiT attention, flow matching
 │   ├── WORLD_MODELS_AND_JEPA.md       # V-JEPA 2, latent prediction, intuitive physics
 │   ├── DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md # MDL, Mitsuba/nvdiffrast/Taichi, SDFs

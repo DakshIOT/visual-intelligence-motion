@@ -56,6 +56,54 @@ pub fn rubber_band(overshoot: f32, dimension: f32, coeff: f32) -> f32 {
     (overshoot * dim * c) / (dim + c * overshoot.abs())
 }
 
+/// Daniel Holden ("The Orange Duck") fast Padé approximation of `exp(-x)` for `x >= 0`.
+#[inline]
+pub fn fast_neg_exp(x: f32) -> f32 {
+    1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+}
+
+/// Exact frame-rate-independent critically damped spring (`halflife` in seconds).
+/// Never explodes or drifts even on extreme frame drops (`dt = 0.5s`).
+pub fn exact_critically_damped_spring(x: f32, v: f32, target: f32, halflife: f32, dt: f32) -> (f32, f32) {
+    let h = halflife.max(1e-4);
+    let d = dt.max(0.0);
+    let y = (4.0 * std::f32::consts::LN_2) / (2.0 * h);
+    let j0 = x - target;
+    let j1 = v + j0 * y;
+    let eydt = fast_neg_exp(y * d);
+    (eydt * (j0 + j1 * d) + target, eydt * (v - j1 * y * d))
+}
+
+/// AAA game animation Inertializer: zero-lag C1-continuous state switching using 2 floats.
+#[derive(Debug, Clone, Copy)]
+pub struct Inertializer {
+    pub halflife: f32,
+    pub off_x: f32,
+    pub off_v: f32,
+}
+
+impl Inertializer {
+    pub fn new(halflife: f32) -> Self {
+        Self {
+            halflife: halflife.max(1e-4),
+            off_x: 0.0,
+            off_v: 0.0,
+        }
+    }
+
+    pub fn transition(&mut self, old_x: f32, old_v: f32, new_x: f32, new_v: f32) {
+        self.off_x = old_x - new_x;
+        self.off_v = old_v - new_v;
+    }
+
+    pub fn step(&mut self, dt: f32, target_x: f32, target_v: f32) -> (f32, f32) {
+        let (ox, ov) = exact_critically_damped_spring(self.off_x, self.off_v, 0.0, self.halflife, dt);
+        self.off_x = ox;
+        self.off_v = ov;
+        (target_x + ox, target_v + ov)
+    }
+}
+
 /// Damped harmonic oscillator: `m * x'' + c * x' + k * (x - target) = 0`.
 #[derive(Debug, Clone, Copy)]
 pub struct DampedSpring {
@@ -441,5 +489,22 @@ mod tests {
         assert!(v_before > 0.5);
         s.target = 0.0; // reverse mid-flight
         assert_eq!(s.velocity, v_before);
+    }
+
+    #[test]
+    fn exact_spring_and_inertializer_stay_stable() {
+        // Extreme frame drop (dt = 0.5s) never overshoots or explodes
+        let (x, v) = exact_critically_damped_spring(0.0, 0.0, 100.0, 0.1, 0.5);
+        assert!(x > 90.0 && x <= 100.1, "unexpected settled x: {x}");
+        assert!(v.abs() < 50.0);
+
+        // Inertializer has exact C1 continuity at t = 0
+        let mut inert = Inertializer::new(0.1);
+        inert.transition(10.0, 5.0, 100.0, 0.0);
+        let (x0, v0) = inert.step(0.0, 100.0, 0.0);
+        assert!((x0 - 10.0).abs() < 1e-4);
+        assert!((v0 - 5.0).abs() < 1e-4);
+        let (x1, _) = inert.step(1.0, 100.0, 0.0);
+        assert!((x1 - 100.0).abs() < 0.2);
     }
 }

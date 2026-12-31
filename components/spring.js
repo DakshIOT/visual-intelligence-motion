@@ -116,3 +116,53 @@ export function computeContactShadow(lift, { baseBlur = 24, baseAlpha = 0.34, dr
     alpha: baseAlpha * (1 - 0.48 * l),
   };
 }
+
+/** Daniel Holden ("The Orange Duck") fast Padé approximation of exp(-x) for x >= 0. */
+export function fastNegExp(x) {
+  return 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+}
+
+/**
+ * Exact closed-form, frame-rate-independent critically damped spring (Spring-It-On / AAA games).
+ * Tuned by one human number: `halflife` (seconds for error to halve). Never explodes at any `dt`!
+ */
+export function exactCriticallyDampedSpring(x, v, target, halflife, dt) {
+  const h = Math.max(1e-4, halflife);
+  const y = (4 * Math.LN2) / (2 * h);
+  const j0 = x - target;
+  const j1 = v + j0 * y;
+  const eydt = fastNegExp(y * Math.max(0, dt));
+  return {
+    x: eydt * (j0 + j1 * dt) + target,
+    v: eydt * (v - j1 * y * dt),
+  };
+}
+
+/**
+ * AAA Game Animation Inertializer (zero-lag, C1-continuous state transitions).
+ * Stores only two floats (`offX`, `offV`) — decays the discontinuity gap when switching clips/targets.
+ */
+export class Inertializer {
+  constructor(halflife = 0.10) {
+    this.halflife = Math.max(1e-4, halflife);
+    this.offX = 0;
+    this.offV = 0;
+  }
+
+  /** Capture exact delta when switching from `(oldX, oldV)` straight to `(newX, newV)`. */
+  transition(oldX, oldV, newX, newV = 0) {
+    this.offX = oldX - newX;
+    this.offV = oldV - newV;
+  }
+
+  /** Advance decaying delta and return blended `(x, v)` with zero pop. */
+  step(dt, targetX, targetV = 0) {
+    const decayed = exactCriticallyDampedSpring(this.offX, this.offV, 0, this.halflife, dt);
+    this.offX = decayed.x;
+    this.offV = decayed.v;
+    return {
+      x: targetX + this.offX,
+      v: targetV + this.offV,
+    };
+  }
+}

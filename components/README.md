@@ -4,7 +4,7 @@ Parameterized, dependency-minimal ES modules built from real post-mortems in [LE
 
 | Module | Solves | Dependencies |
 |---|---|---|
-| [spring.js](spring.js) | `DampedSpring` (RK4, preserves velocity mid-flight), `PRESETS`, `phaseProgress`, `minimumJerk`, `projectFlickTarget`, `rubberBand`, `computeContactShadow` | None |
+| [spring.js](spring.js) | `DampedSpring` (RK4), **`exactCriticallyDampedSpring` (`halflife`)**, **`Inertializer`** (AAA zero-lag blend), `PRESETS`, `phaseProgress`, `minimumJerk`, `projectFlickTarget`, `rubberBand`, `computeContactShadow` | None |
 | [PopoverNotchCard.js](PopoverNotchCard.js) | **9/10 verified** single-element concave U-lobe popover SVG path + delayed content fade (`p: 0.54 → 0.92`) + anchor swap & ripple state | None |
 | [CurvedFoldCard.js](CurvedFoldCard.js) | Subdivided paper/card flip mesh, parabolic bulge, analytic normals, double-sided swap, angle-driven GGX glare + Schlick Fresnel + lift shadow | Pass-in `THREE` |
 | [LiquidNotchSDF.js](LiquidNotchSDF.js) | Infinite-resolution fragment-shader `smin` notch/lobe + analytical AA + soft penumbra (zero `320–600px` desync) | Pass-in `THREE` |

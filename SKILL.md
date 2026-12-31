@@ -20,6 +20,7 @@ An agentic perception-to-code system built on one rule: **AI samples frames; hum
 - [research/DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md](research/DIFFERENTIABLE_PHYSICS_AND_SYNTHESIS.md) — Kolmogorov/MDL, inverse graphics (Mitsuba/nvdiffrast/Taichi), SDFs
 - [research/PHYSICS_AND_MATH.md](research/PHYSICS_AND_MATH.md) — damped oscillators, RK4, cubic-bezier, cylindrical fold normals, GGX glare, shadows, kymographs, homography
 - [research/INTERACTION_AND_FLUID.md](research/INTERACTION_AND_FLUID.md) — velocity/accel/jerk, minimum-jerk, flow divergence/curl/coherence, momentum projection, rubber-banding & live gesture tests
+- [research/AAA_GAME_ANIMATION.md](research/AAA_GAME_ANIMATION.md) — Daniel Holden exact `halflife` critically-damped springs, Inertialization, Motion Matching & C++ vs. Rust verdict
 - [research/RENDERING_STACK.md](research/RENDERING_STACK.md) — Three.js/GLSL, GSAP, Motion/Framer, WebGPU, Canvas2D, ply2d, Rust/WASM
 - [components/README.md](components/README.md) — reusable feel engines (`spring.js`, `PopoverNotchCard.js` [9/10 verified], `CurvedFoldCard.js`, `LiquidNotchSDF.js`, `MaterialParticles.js`, `OdometerDigit.js`)
 - [PRESETS.md](PRESETS.md) & [BENCHMARK.md](BENCHMARK.md) — spring library & scoring rubric
