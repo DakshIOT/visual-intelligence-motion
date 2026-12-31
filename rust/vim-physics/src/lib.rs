@@ -63,14 +63,14 @@ pub fn fast_neg_exp(x: f32) -> f32 {
 }
 
 /// Exact frame-rate-independent critically damped spring (`halflife` in seconds).
-/// Never explodes or drifts even on extreme frame drops (`dt = 0.5s`).
+/// Uses exact `exp()` so even extreme frame drops (`dt = 1.0s`) settle accurately with zero blowup.
 pub fn exact_critically_damped_spring(x: f32, v: f32, target: f32, halflife: f32, dt: f32) -> (f32, f32) {
     let h = halflife.max(1e-4);
     let d = dt.max(0.0);
     let y = (4.0 * std::f32::consts::LN_2) / (2.0 * h);
     let j0 = x - target;
     let j1 = v + j0 * y;
-    let eydt = fast_neg_exp(y * d);
+    let eydt = (-y * d).exp();
     (eydt * (j0 + j1 * d) + target, eydt * (v - j1 * y * d))
 }
 

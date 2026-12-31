@@ -117,21 +117,22 @@ export function computeContactShadow(lift, { baseBlur = 24, baseAlpha = 0.34, dr
   };
 }
 
-/** Daniel Holden ("The Orange Duck") fast Padé approximation of exp(-x) for x >= 0. */
+/** Daniel Holden ("The Orange Duck") fast Padé approximation of exp(-x) for small x >= 0. */
 export function fastNegExp(x) {
   return 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
 }
 
 /**
  * Exact closed-form, frame-rate-independent critically damped spring (Spring-It-On / AAA games).
- * Tuned by one human number: `halflife` (seconds for error to halve). Never explodes at any `dt`!
+ * Tuned by one human number: `halflife` (seconds for error to halve). Uses exact Math.exp so even
+ * extreme frame drops (`dt = 1.0s`) settle accurately with zero overshoot or explosion.
  */
 export function exactCriticallyDampedSpring(x, v, target, halflife, dt) {
   const h = Math.max(1e-4, halflife);
   const y = (4 * Math.LN2) / (2 * h);
   const j0 = x - target;
   const j1 = v + j0 * y;
-  const eydt = fastNegExp(y * Math.max(0, dt));
+  const eydt = Math.exp(-y * Math.max(0, dt));
   return {
     x: eydt * (j0 + j1 * dt) + target,
     v: eydt * (v - j1 * y * dt),
