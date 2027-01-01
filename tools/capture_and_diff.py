@@ -24,6 +24,9 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 DEFAULT_VIEWPORTS = [
@@ -39,6 +42,75 @@ DEFAULT_POINTS = [0.0, 0.25, 0.5, 0.75, 1.0]
 
 def has_playwright() -> bool:
     return importlib.util.find_spec("playwright") is not None
+
+
+def find_system_browser() -> tuple[str | None, str]:
+    cands = [
+        (r"C:\Program Files\Google\Chrome\Application\chrome.exe", "chrome-headless"),
+        (r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe", "chrome-headless"),
+        (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "edge-headless"),
+        (r"C:\Program Files\Microsoft\Edge\Application\msedge.exe", "edge-headless"),
+    ]
+    for path, label in cands:
+        if Path(path).exists():
+            return path, label
+    for name, label in (("google-chrome", "chrome-headless"), ("chromium", "chromium-headless"), ("microsoft-edge", "edge-headless")):
+        found = shutil.which(name)
+        if found:
+            return found, label
+    return None, "missing"
+
+
+def run_chrome_headless_capture(
+    url: str,
+    out_dir: Path,
+    viewports: list[tuple[int, int]],
+    ref_image: Path | None = None,
+) -> dict:
+    """Zero-dependency multi-aspect headless Chrome/Edge capture + OpenCV SSIM report."""
+    exe, label = find_system_browser()
+    if not exe:
+        raise RuntimeError("Neither Playwright nor system Chrome/Edge found.")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    captures = []
+    with tempfile.TemporaryDirectory() as ud:
+        for w, h in viewports:
+            fname = f"w{w}x{h}.png"
+            out_path = out_dir / fname
+            cmd = [
+                exe,
+                "--headless=new",
+                f"--user-data-dir={ud}",
+                "--no-first-run",
+                "--disable-gpu-sandbox",
+                "--enable-webgl",
+                "--ignore-gpu-blocklist",
+                "--virtual-time-budget=2500",
+                f"--window-size={w},{h}",
+                f"--screenshot={out_path}",
+                url,
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            ok = (proc.returncode == 0) and out_path.exists() and out_path.stat().st_size > 0
+            ssim = compute_ssim_score(ref_image, out_path) if (ok and ref_image and ref_image.exists()) else None
+            captures.append({
+                "width": w,
+                "height": h,
+                "file": fname,
+                "ok": ok,
+                "bytes": out_path.stat().st_size if out_path.exists() else 0,
+                "ssim_vs_ref": ssim,
+            })
+    rep = {
+        "backend": label,
+        "browser": exe,
+        "url": url,
+        "captures": captures,
+        "passed": all(c["ok"] for c in captures),
+        "note": "Zero-install Chrome/Edge headless capture across aspect ratios. For window.__motion.seek(p) DOM probes, install Playwright when network allows.",
+    }
+    (out_dir / "qa_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+    return rep
 
 
 def compute_ssim_score(img_a_path: Path, img_b_path: Path) -> dict:
@@ -191,7 +263,14 @@ def main() -> None:
     args = p.parse_args()
 
     if args.check:
-        print(json.dumps({"playwright_installed": has_playwright(), "default_viewports": DEFAULT_VIEWPORTS, "default_points": DEFAULT_POINTS}, indent=2))
+        exe, label = find_system_browser()
+        print(json.dumps({
+            "playwright_installed": has_playwright(),
+            "system_browser": {"path": exe, "backend": label},
+            "active_backend": "playwright" if has_playwright() else label,
+            "default_viewports": DEFAULT_VIEWPORTS,
+            "default_points": DEFAULT_POINTS,
+        }, indent=2))
         return
 
     if args.manifest or not args.url:
@@ -208,7 +287,10 @@ def main() -> None:
     vps = [(390, 844), (1280, 800), (1280, 640)] if args.quick else DEFAULT_VIEWPORTS
     pts = [0.0, 0.5, 1.0] if args.quick else DEFAULT_POINTS
     out_dir = args.out or Path("qa_captures")
-    rep = run_playwright_capture(args.url, out_dir, vps, pts, args.ref_image)
+    if has_playwright():
+        rep = run_playwright_capture(args.url, out_dir, vps, pts, args.ref_image)
+    else:
+        rep = run_chrome_headless_capture(args.url, out_dir, vps, args.ref_image)
     print(json.dumps(rep, indent=2))
     if not rep["passed"]:
         raise SystemExit(1)
