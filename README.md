@@ -4,9 +4,9 @@
 
 ### Seeing, understanding, modeling, and coding motion like a human
 
-![Self-Check](https://img.shields.io/badge/self--check-28%2F28%20passing-10b981?style=for-the-badge)
-![Version](https://img.shields.io/badge/evolution-v23%20living-2563eb?style=for-the-badge)
-![Engines](https://img.shields.io/badge/feel%20engines-12%20%E2%86%92%20%E2%88%9E-0891b2?style=for-the-badge)
+![Self-Check](https://img.shields.io/badge/self--check-29%2F29%20passing-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/evolution-v24%20living-2563eb?style=for-the-badge)
+![Engines](https://img.shields.io/badge/feel%20engines-15%20%E2%86%92%20%E2%88%9E-0891b2?style=for-the-badge)
 ![WASM](https://img.shields.io/badge/Rust%2FWASM-9.8%20KB%20live-f59e0b?style=for-the-badge)
 ![Experiments](https://img.shields.io/badge/experiments-private-475569?style=for-the-badge)
 
@@ -160,6 +160,9 @@ No fixed cap — every motion pattern that solves a real clip graduates into **[
 | [OdometerDigit.js](components/OdometerDigit.js) | `untested` | pending | Single-step vertical digit roll with edge fade mask (keeps `$`, `,`, `.` static) |
 | [CylinderPortalCarousel.js](components/CylinderPortalCarousel.js) | `untested` | pending | 3D double-sided cylindrical ring carousel with aspect-independent (`uScreenAspect`) hyperbolic lens & RGB dispersion |
 | [DiagonalCrateStack.js](components/DiagonalCrateStack.js) | `untested` | pending | Diagonal 3D crate/record stack with Gaussian pop-forward lift, modular wrap & synced dual reel-hub spin |
+| [ExplodedAssembly.js](components/ExplodedAssembly.js) | `untested` | pending | 3D exploded-view mechanical/hardware assembly with staggered semantic layers, hover isolation & Web Audio detent SFX |
+| [ScrollWorldCamera.js](components/ScrollWorldCamera.js) | `untested` | pending | Zero-cut scroll-scrubbed Catmull-Rom 3D camera flight spline with speed-coupled FOV breathing & chapter progress |
+| [IsometricAnatomy.js](components/IsometricAnatomy.js) | `untested` | pending | True 30° isometric SVG/shader diagram projection, painter depth key, box faces & flush parent seating |
 
 ---
 
@@ -237,7 +240,7 @@ python tools/engine_registry.py --match "liquid gooey dynamic island pill"
 python tools/stack_selector.py --target ios --motion "liquid gooey card flip"
 python tools/asset_planner.py --motion "referral bonus photo card flip with coins"
 
-# Run full regression suite (28 checks: Python + 12 JS engines + WASM + bridges + SVGs + links + skill sync)
+# Run full regression suite (29 checks: Python + 15 JS engines + WASM + bridges + SVGs + links + skill sync)
 python tools/self_check.py
 
 # ZeroFrame motion-only sanity test (verifies motion detection on pure noise frames)

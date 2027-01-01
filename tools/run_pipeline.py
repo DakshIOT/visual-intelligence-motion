@@ -150,7 +150,9 @@ def format_brief(
   - Precision B-rep CAD / watertight `lint` / SVG blueprint: `python tools/sculta_bridge.py --status` (MIT, WASM ready)
   - Constrained local-model blueprint grammar: `grammar/motion_blueprint.gbnf` · on-demand specs: `python tools/engine_registry.py --topic <name>`
   - Dense point tracking (CoTracker3/SEA-RAFT GPU bridge + CPU LK fallback): `python tools/neural_tracker.py --status`
-  - Compiled zero-dependency Rust/WASM physics core (`9.8 KB`): `rust/vim-physics/pkg/vim_physics.wasm`"""
+  - HTML -> MP4 export (HyperFrames Apache-2.0 CLI + local ffmpeg): `python tools/hyperframes_bridge.py --status`
+  - Compiled zero-dependency Rust/WASM physics core (`9.8 KB`): `rust/vim-physics/pkg/vim_physics.wasm`
+  - UI Taste, Anti-Slop & 5-round tolerance loop: `research/UI_TASTE_AND_CRAFT.md`"""
     else:
         asset_block = "- Asset planner unavailable (run `python tools/asset_planner.py --motion \"...\"`)."
 
@@ -209,6 +211,7 @@ def format_brief(
 - [ ] **Material particles:** Values embedded in grass/sand/snow must be rendered as particles of that material (weak spring-home + pointer repel + velocity fling), never flat text overlays.
 - [ ] **Renderer by physics:** Pick Three.js/GLSL (3D fold/particles), GSAP (master timeline + `window.__motion.seek(t)`), Motion (spring UI), Canvas2D (light overlays), `ply2d` (2.5D sprites), or CSS (simple transforms). Always include graceful fallbacks.
 - [ ] **Interactive laws:** Preserve live velocity on mid-flight interrupt; use momentum projection for flicks and rubber-banding at limits.
+- [ ] **UI taste & anti-slop pass:** Follow `research/UI_TASTE_AND_CRAFT.md` (deliberate typography, `tabular-nums` counters, full state machine, balanced row spacing, `±80 ms` 5-round verification cap, `RoomEnvironment` dark-contrast tuning).
 - [ ] **Autonomous pre-handoff gate (BEFORE showing user!):**
   ```bash
   python tools/pre_handoff_audit.py <build/index.html> --ref-dir {out_dir}

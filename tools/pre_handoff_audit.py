@@ -102,6 +102,20 @@ def audit_source_text(html: str, name: str = "index.html") -> dict:
                 "fix": "Verify DOM hints/labels are NOT occluded beneath higher z-index fullscreen canvases — draw moving strip labels directly on the canvas so they peel/move with the surface.",
             })
 
+    # 7. Dark RoomEnvironment IBL wash-out warning (`CASSETTE_REALISM_STUDY.md`)
+    if "RoomEnvironment" in html and "environmentIntensity" not in html:
+        warnings.append({
+            "rule": "room-env-contrast-check",
+            "fix": "On dark products, tune `scene.environmentIntensity = 0.55–0.65` and matte paper `envMapIntensity = 0.22` so black ABS shells and inks don't wash out into grey.",
+        })
+
+    # 8. Live UI counter/timer tabular-nums tip (`UI_TASTE_AND_CRAFT.md`)
+    if re.search(r"00:00|deckTime|odometer", html) and "tabular-nums" not in html:
+        warnings.append({
+            "rule": "counter-tabular-nums",
+            "fix": "Add `font-variant-numeric: tabular-nums;` on live timers/counters so changing digits never jitter horizontally.",
+        })
+
     return {
         "file": name,
         "ok": len(blockers) == 0,

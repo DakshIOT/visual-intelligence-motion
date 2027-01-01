@@ -480,6 +480,109 @@
         "stepReelAngles"
       ],
       "origin_motion": "SAMPLES 01 Cassette Crate (720x900 60fps)"
+    },
+    {
+      "id": "ExplodedAssembly",
+      "file": "components/ExplodedAssembly.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "3D exploded-view mechanical/hardware assembly with staggered semantic layers, hover isolation & Web Audio detent SFX",
+      "flow_hints": [
+        "radial_expansion_or_collapse"
+      ],
+      "failure_tags_addressed": [
+        "material",
+        "shading",
+        "polish"
+      ],
+      "signature_keywords": [
+        "exploded",
+        "teardown",
+        "cutaway",
+        "assembly",
+        "hardware",
+        "machine",
+        "disassemble",
+        "sfx"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "computeExplodedPartPose",
+        "sortAssemblyByDepth",
+        "playDetentSfx"
+      ],
+      "origin_motion": "teardown MIT distillation (v24)"
+    },
+    {
+      "id": "ScrollWorldCamera",
+      "file": "components/ScrollWorldCamera.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Zero-cut scroll-scrubbed Catmull-Rom 3D camera flight spline with speed-coupled FOV breathing & chapter progress",
+      "flow_hints": [
+        "uniform_translation"
+      ],
+      "failure_tags_addressed": [
+        "timing",
+        "polish"
+      ],
+      "signature_keywords": [
+        "scroll",
+        "scrollytelling",
+        "world",
+        "flythrough",
+        "camera spline",
+        "landing page",
+        "chapter"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "sampleScrollWorldCamera",
+        "normalizeScrollProgress"
+      ],
+      "origin_motion": "scroll-world MIT distillation (v24)"
+    },
+    {
+      "id": "IsometricAnatomy",
+      "file": "components/IsometricAnatomy.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "True 30-degree isometric SVG/shader diagram projection, painter depth key, box faces & flush parent seating",
+      "flow_hints": [
+        "uniform_translation"
+      ],
+      "failure_tags_addressed": [
+        "icons",
+        "polish",
+        "desync"
+      ],
+      "signature_keywords": [
+        "isometric",
+        "anatomy",
+        "diagram",
+        "explainer",
+        "svg",
+        "cutaway",
+        "technical illustration",
+        "blueprint"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "projectIso3D",
+        "isoDepthKey",
+        "buildIsoBoxFaces",
+        "seatOnParent"
+      ],
+      "origin_motion": "anatomy MIT distillation (v24)"
     }
   ]
 }

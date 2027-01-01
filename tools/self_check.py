@@ -310,6 +310,13 @@ print(json.dumps({"cam": cam["camera_vs_ui_hint"], "zoom": cam["zoom_ratio"], "c
         record(check("neural_tracker.py (CPU LK track)", trk_ok, trk_detail))
 
     # 5l. Compiled Rust/WASM engine runtime test (`rust/vim-physics/pkg/vim_physics.wasm`)
+    ok_hf, out_hf = run([sys.executable, "tools/hyperframes_bridge.py", "--status"])
+    hf_detail = ""
+    if ok_hf:
+        dhf = json.loads(out_hf)
+        hf_detail = f"npx={dhf['npx_available']}, ffmpeg={dhf['ffmpeg_available']}"
+    record(check("hyperframes_bridge.py --status", ok_hf and "Apache-2.0" in out_hf, hf_detail))
+
     wasm_path = ROOT / "rust" / "vim-physics" / "pkg" / "vim_physics.wasm"
     if wasm_path.exists():
         wjs = (
@@ -399,7 +406,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "tools/pre_handoff_audit.py", "tools/neural_tracker.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md", "research/PRE_HANDOFF_GATE.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "components/ExplodedAssembly.js", "components/ScrollWorldCamera.js", "components/IsometricAnatomy.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "tools/hyperframes_bridge.py", "tools/pre_handoff_audit.py", "tools/neural_tracker.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md", "research/PRE_HANDOFF_GATE.md", "research/UI_TASTE_AND_CRAFT.md", "research/LESSONS_ARCHIVE.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():
