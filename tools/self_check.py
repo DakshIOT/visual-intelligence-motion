@@ -276,6 +276,13 @@ print(json.dumps({"cam": cam["camera_vs_ui_hint"], "zoom": cam["zoom_ratio"], "c
     g_ok = gbnf.exists() and ("root ::=" in g_txt) and ("keyframes" in g_txt)
     record(check("grammar/motion_blueprint.gbnf", g_ok, f"{gbnf.stat().st_size} bytes" if gbnf.exists() else "missing"))
 
+    ok_pa, out_pa = run([sys.executable, "tools/pre_handoff_audit.py", "--demo"])
+    pa_detail = ""
+    if ok_pa:
+        dpa = json.loads(out_pa)
+        pa_detail = f"caught={dpa['bad_caught_blockers']}, clean_ok={dpa['good_ok']}"
+    record(check("pre_handoff_audit.py --demo", ok_pa, pa_detail))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -347,7 +354,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "tools/pre_handoff_audit.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md", "research/PRE_HANDOFF_GATE.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

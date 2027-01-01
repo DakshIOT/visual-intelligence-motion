@@ -142,7 +142,11 @@ def format_brief(
 {vec_lines}
 - **Keep strictly in code (No-Doubling Law):**
 {code_lines}
-- **Fallback (if no image tool):** {asset_plan['fallback_if_no_image_model']}"""
+- **Fallback (if no image tool):** {asset_plan['fallback_if_no_image_model']}
+- **3D / CAD Open-Source Backends (`v18`):**
+  - Transparent RGBA 3D glass/metal sprites & animated physics `.glb` (`drop`/`hinge`/`cloth`/`soft`): `python tools/bob_bridge.py --status` (`bob 2.0`, MIT)
+  - Precision B-rep CAD / watertight `lint` / SVG blueprint: `python tools/sculta_bridge.py --status` (MIT, WASM ready)
+  - Constrained local-model blueprint grammar: `grammar/motion_blueprint.gbnf` · on-demand specs: `python tools/engine_registry.py --topic <name>`"""
     else:
         asset_block = "- Asset planner unavailable (run `python tools/asset_planner.py --motion \"...\"`)."
 
@@ -200,7 +204,11 @@ def format_brief(
 - [ ] **Material particles:** Values embedded in grass/sand/snow must be rendered as particles of that material (weak spring-home + pointer repel + velocity fling), never flat text overlays.
 - [ ] **Renderer by physics:** Pick Three.js/GLSL (3D fold/particles), GSAP (master timeline + `window.__motion.seek(t)`), Motion (spring UI), Canvas2D (light overlays), `ply2d` (2.5D sprites), or CSS (simple transforms). Always include graceful fallbacks.
 - [ ] **Interactive laws:** Preserve live velocity on mid-flight interrupt; use momentum projection for flicks and rubber-banding at limits.
-- [ ] **Verify responsive & perceptual diffs:** Capture `320 / 360 / 430 / 570 / 600` widths across open/mid/peak/settled and run:
+- [ ] **Autonomous pre-handoff gate (BEFORE showing user!):**
+  ```bash
+  python tools/pre_handoff_audit.py <build/index.html> --ref-dir {out_dir}
+  ```
+- [ ] **Verify responsive & perceptual diffs:** Capture `390×844` (mobile), `1280×800`, `16:9` (`1280×720`), `2:1` (`1280×640`), and `1920×1080` across open/mid/peak/settled (including initial load BEFORE resize!) and run:
   ```bash
   python tools/diff_viewer.py <ref_crop.png> <build_shot.png> -o {out_dir}/diff
   ```

@@ -128,6 +128,7 @@ def run_eval(
     fast: bool = False,
     preview: bool = False,
     size: str | None = None,
+    variant: str | None = None,
 ) -> dict:
     bob = find_bob()
     if not bob:
@@ -139,6 +140,8 @@ def run_eval(
         cmd.append("--preview")
     if size:
         cmd += ["--size", size]
+    if variant:
+        cmd += ["--variant", variant]
     if out_model:
         out_model.parent.mkdir(parents=True, exist_ok=True)
         if out_model.suffix.lower() == ".glb":
@@ -177,6 +180,7 @@ def main() -> None:
     p.add_argument("--fast", action="store_true", help="Use Bob's fast CPU rasterizer instead of path tracing")
     p.add_argument("--preview", action="store_true", help="Fast geometry & framing check")
     p.add_argument("--size", type=str, default=None, help="Override render size e.g. 768x768")
+    p.add_argument("--variant", type=str, default=None, help="Override script variables in one call e.g. 'w=1.6;top=\"steel\"'")
     args = p.parse_args()
 
     if args.template:
@@ -199,7 +203,7 @@ def main() -> None:
         return
 
     if args.eval:
-        res = run_eval(args.eval, args.out, args.render, args.fast, args.preview, args.size)
+        res = run_eval(args.eval, args.out, args.render, args.fast, args.preview, args.size, args.variant)
         print(json.dumps(res, indent=2))
         if not res["ok"]:
             raise SystemExit(1)
