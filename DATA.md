@@ -16,7 +16,7 @@
 | Target Engine | Inspora Post | Creator | Why It Torture-Tests the Engine | Status |
 |---|---|---|---|---|
 | `CurvedFoldCard` | [Interactive folding rooms.](https://www.inspora.design/posts/interactive-folding-rooms) | Dakshie | Multi-panel 3D pop-up fold between scenes (directly hits Curator tag `shading` 3×) | queued |
-| `CurvedFoldCard` | [Magical coupon animation](https://www.inspora.design/posts/magical-coupon-animation) | Mehran | Iridescent holographic glare cards dissolving to sparkles (`£40.20` readout) | queued |
+| `CurvedFoldCard` | [Magical coupon animation](https://www.inspora.design/posts/magical-coupon-animation) | Mehran | Iridescent holographic glare cards dissolving to sparkles (`£40.20` readout) | **`10/10` (`MaterialParticles` + `OdometerDigit` verified)** |
 | `LiquidNotchSDF` | [Skydive icon](https://www.inspora.design/posts/skydive-icon) | Gavin Nelson | Glassy pill button morphing smoothly into glowing cloud icon | queued |
 | `LiquidNotchSDF` | [carousel turns into top navigation](https://www.inspora.design/posts/carousel-turns-into-top-navigation) | Raksha T | Shared-element morph from rounded cards into top circular strip | queued |
 | `LiquidNotchSDF` | [dark / light toggle](https://www.inspora.design/posts/dark-light-toggle) | Sergi Zal | Pill eclipse transition with cratered moon ↔ sun & starry sky | queued |
@@ -39,3 +39,5 @@
 | `ZipFoldCollapse` | [zipping files](https://www.inspora.design/posts/zipping-files) | keshav | Folder zip collapse pulling multiple badges into one icon | queued |
 | Holo Pack Opener v2 (COBALT/BUBBLEGUM) | 17.37s 60fps (1920x1080) | 34-slice curling strip, 22-band ribbon sheet, shuffled 2-tier burst, hl=0.07/0.145s | v1->v2: faceless 3D bases + live SVG faces, silver underside curl, destination-o | **`8.0/10`** |
 | SAMPLES 01 Vintage Cassette Crate (v1->v5) | 6.5s 60fps (720x900) | k=389.3, c=31.4, zeta=0.795, Gaussian lift, WASM+JS | Bob v2.0 GLB (already Y-up! Box3 guard), RoomEnvironment envIntensity=0.58, obsi | **`7.0/10`** |
+| Magical Coupon Vortex | 3.0s 60fps (2160x2160) | 2600 pts C-arc Bezier, min-jerk WASM, 2.45s total | 10/10 first showing! source-over pastel rainbow glitter (avoid lighter white blo | **`10.0/10`** |
+| Magical Coupon Odometer | 3.0s 60fps (2160x2160) | single-step roll, static £ & ., tabular-nums, WASM min-jerk | 10/10! CSS overflow:hidden shifts inline-block baseline vs static chars — wrap £ | **`10.0/10`** |

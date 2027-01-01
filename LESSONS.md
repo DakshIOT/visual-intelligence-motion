@@ -67,3 +67,11 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 ## SAMPLES 01 Vintage Cassette Crate (v1->v5) (2027-01-01, feel 7.0/10)
 - **Source:** 6.5s 60fps (720x900) | **Physics:** k=389.3, c=31.4, zeta=0.795, Gaussian lift, WASM+JS | **Tags:** shading, material, polish
 - **Lesson / Fix:** Bob v2.0 GLB (already Y-up! Box3 guard), RoomEnvironment envIntensity=0.58, obsidian ABS 0x09090b, matte label envMap=0.22, 4/9 photo labels (HTTP 429 rest). See research/CASSETTE_REALISM_STUDY.md.
+
+## Magical Coupon Vortex (2027-01-01, feel 10.0/10)
+- **Source:** 3.0s 60fps (2160x2160) | **Physics:** 2600 pts C-arc Bezier, min-jerk WASM, 2.45s total | **Tags:** polish, material
+- **Lesson / Fix:** 10/10 first showing! source-over pastel rainbow glitter (avoid lighter white blowout), motion_heat_3frame C-arc, live WASM core, pointer scatter.
+
+## Magical Coupon Odometer (2027-01-01, feel 10.0/10)
+- **Source:** 3.0s 60fps (2160x2160) | **Physics:** single-step roll, static £ & ., tabular-nums, WASM min-jerk | **Tags:** polish
+- **Lesson / Fix:** 10/10! CSS overflow:hidden shifts inline-block baseline vs static chars — wrap £ and . in identical height/overflow/vertical-align boxes for 0px baseline parity.

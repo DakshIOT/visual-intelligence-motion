@@ -220,9 +220,9 @@
     {
       "id": "MaterialParticles",
       "file": "components/MaterialParticles.js",
-      "status": "untested",
-      "best_feel": null,
-      "runs": 0,
+      "status": "verified",
+      "best_feel": 10.0,
+      "runs": 1,
       "solves": "Ground-plane isometric particle engine with sorted-axis morph pairing, frame-rate-normalized damping, weak spring-home, pointer repel + velocity fling, burst & Canvas2D fallback",
       "flow_hints": [
         "mixed_or_fluid_field"
@@ -260,9 +260,9 @@
     {
       "id": "OdometerDigit",
       "file": "components/OdometerDigit.js",
-      "status": "untested",
-      "best_feel": null,
-      "runs": 0,
+      "status": "verified",
+      "best_feel": 10.0,
+      "runs": 1,
       "solves": "Single-step vertical digit roll with top/bottom edge fade mask while keeping currency symbols, commas & decimals static",
       "flow_hints": [
         "rigid_translation"
