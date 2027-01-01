@@ -419,6 +419,30 @@
         "ConfettiBurst"
       ],
       "origin_motion": "Hard Test: holo foil booster pack opener (pending Daksh feel score)"
+    },
+    {
+      "id": "wasmBridge",
+      "file": "components/wasmBridge.js",
+      "status": "core",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "Loads compiled 9.8KB Rust/WASM physics core with automatic JS fallback",
+      "flow_hints": [],
+      "failure_tags_addressed": [],
+      "signature_keywords": [
+        "wasm",
+        "rust",
+        "native",
+        "high performance",
+        "120hz"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "loadVimPhysics"
+      ],
+      "origin_motion": "rust/vim-physics"
     }
   ]
 }

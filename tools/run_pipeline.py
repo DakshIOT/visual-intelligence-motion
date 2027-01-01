@@ -27,6 +27,7 @@ from stack_selector import select_stack
 from asset_planner import plan_assets
 from scene_blueprint import build_blueprint
 from capture_and_diff import build_capture_manifest
+from neural_tracker import track_cpu_lk_farneback, tracker_status
 
 
 def run_step(cmd: list[str]) -> tuple[int, str, str]:
@@ -45,6 +46,7 @@ def format_brief(
     engine_match: dict | None = None,
     stack_rec: dict | None = None,
     asset_plan: dict | None = None,
+    tracks: dict | None = None,
 ) -> str:
     flow = telemetry.get("flow_field", {})
     cam = telemetry.get("camera_motion", {})
@@ -176,6 +178,7 @@ def format_brief(
 - **Mean / max speed (px/frame):** `{flow.get('mean_speed_px_frame', 'n/a')}` / `{flow.get('max_speed_px_frame', 'n/a')}`
 - **Camera vs. UI separation:** `{cam.get('camera_vs_ui_hint', 'n/a')}` (zoom `{cam.get('zoom_ratio', 1.0)}×`, pan `{cam.get('pan_px', [0, 0])} px`, rot `{cam.get('rotation_deg', 0)}°`, skew `{cam.get('perspective_skew', 0)}`)
 - **Shot cuts detected:** `{len(shots.get('cuts', []))}` cut(s) across `{len(shots.get('shots', [])) or 1}` shot(s)
+- **Dense point tracks:** {f"`{tracks['backend']}` · `{tracks['grid_points']}` pts · survived `{tracks['survived_ratio']*100:.0f}%` · peak `{tracks['peak_mean_speed_px_frame']} px/frame` (`tracks.json`)" if tracks else "unavailable"}
 
 ## 4. Detected Phase Timeline
 | # | Kind | Start | End | Duration | Max Energy |
@@ -294,7 +297,15 @@ def main() -> None:
     # Step 7: Hybrid asset plan (image model vs. vector icons vs. strictly code)
     asset_plan = plan_assets(motion_desc=query_hint, tokens=tok_data)
 
-    # Step 8: Emit deterministic machine-readable motion_blueprint.json + capture_plan.json
+    # Step 8: Dense point tracking (uses CPU LK/Farneback fallback cleanly when PyTorch CUDA isn't installed)
+    tracks_data = None
+    try:
+        tracks_data = track_cpu_lk_farneback(args.video, grid=5, max_frames=120)
+        (out_dir / "tracks.json").write_text(json.dumps(tracks_data, indent=2), encoding="utf-8")
+    except Exception:
+        tracks_data = None
+
+    # Step 9: Emit deterministic machine-readable motion_blueprint.json + capture_plan.json
     blueprint = build_blueprint(args.video.name, telemetry, fit_data, kin_data, tok_data, engine_match, stack_rec, asset_plan)
     bp_path = out_dir / "motion_blueprint.json"
     bp_path.write_text(json.dumps(blueprint, indent=2), encoding="utf-8")
@@ -303,7 +314,7 @@ def main() -> None:
     cap_path = out_dir / "capture_plan.json"
     cap_path.write_text(json.dumps(cap_manifest, indent=2), encoding="utf-8")
 
-    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec, asset_plan)
+    brief = format_brief(args.video, out_dir, telemetry, fit_data, kin_data, fit_err, tok_data, engine_match, stack_rec, asset_plan, tracks_data)
     brief_path = out_dir / "MOTION_BRIEF.md"
     brief_path.write_text(brief, encoding="utf-8")
 
