@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Multi-Width Deterministic Capture & Diff Harness.
+"""Multi-Width Deterministic Capture & Perceptual Self-Critique Harness.
 
-Standardizes visual verification across breakpoints (`320 / 360 / 430 / 570 / 600 / 900`) and
-normalized progress checkpoints (`p = 0.0, 0.25, 0.5, 0.75, 1.0`), including an automatic
-canvas resolution check (`canvas.width >= clientWidth`) to catch stretched low-res buffers.
+Automates zero-screenshot QA across breakpoints (including mobile portrait, desktop 1.6:1,
+wide 16:9, and 2:1 ultrawide!) and normalized progress checkpoints:
+  - Checks INITIAL load **before** resizing (catches WebGL 300x150 default-buffer blur!)
+  - Checks zero console/page errors, zero horizontal overflow, canvas resolution sharpness
+  - Optional `--ref-image <ref.png>` computes grayscale SSIM + mean pixel delta automatically
+  - Emits JSON report + PNG screenshots for autonomous self-critique loops
 
 Modes:
-  --check     : Report whether Playwright is installed locally (never fails loudly).
-  --manifest  : Emit deterministic `capture_plan.json` matrix usable by any browser runner.
-  --url URL   : Run full headless Chromium capture + canvas-blur check (requires playwright).
+  --check     : Report Playwright availability honestly
+  --manifest  : Emit deterministic `capture_plan.json` matrix
+  --url URL   : Run full headless Chromium capture + canvas-blur + SSIM check
 
 Usage:
   python tools/capture_and_diff.py --check
   python tools/capture_and_diff.py --manifest -o out/capture_plan.json
-  python tools/capture_and_diff.py --url http://localhost:8767/ -o out/qa
+  python tools/capture_and_diff.py --url http://localhost:8769/ -o out/qa
 """
 
 from __future__ import annotations
@@ -23,12 +26,44 @@ import importlib.util
 import json
 from pathlib import Path
 
-DEFAULT_WIDTHS = [320, 360, 430, 570, 600, 900]
+DEFAULT_VIEWPORTS = [
+    (390, 844),
+    (600, 780),
+    (1280, 800),
+    (1280, 720),
+    (1280, 640),
+]
+DEFAULT_WIDTHS = [w for w, _ in DEFAULT_VIEWPORTS]
 DEFAULT_POINTS = [0.0, 0.25, 0.5, 0.75, 1.0]
 
 
 def has_playwright() -> bool:
     return importlib.util.find_spec("playwright") is not None
+
+
+def compute_ssim_score(img_a_path: Path, img_b_path: Path) -> dict:
+    """Dependency-light OpenCV structural similarity (SSIM) + MAE for self-critique."""
+    import cv2
+    import numpy as np
+
+    a = cv2.imread(str(img_a_path), cv2.IMREAD_GRAYSCALE)
+    b = cv2.imread(str(img_b_path), cv2.IMREAD_GRAYSCALE)
+    if a is None or b is None:
+        return {"ok": False, "error": "Could not load images for SSIM"}
+    b = cv2.resize(b, (a.shape[1], a.shape[0]))
+    a_f, b_f = a.astype(np.float64), b.astype(np.float64)
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    mu_a = cv2.GaussianBlur(a_f, (11, 11), 1.5)
+    mu_b = cv2.GaussianBlur(b_f, (11, 11), 1.5)
+    sig_a = cv2.GaussianBlur(a_f * a_f, (11, 11), 1.5) - mu_a * mu_a
+    sig_b = cv2.GaussianBlur(b_f * b_f, (11, 11), 1.5) - mu_b * mu_b
+    sig_ab = cv2.GaussianBlur(a_f * b_f, (11, 11), 1.5) - mu_a * mu_b
+    ssim_map = ((2 * mu_a * mu_b + c1) * (2 * sig_ab + c2)) / ((mu_a ** 2 + mu_b ** 2 + c1) * (sig_a + sig_b + c2))
+    return {
+        "ok": True,
+        "ssim": round(float(ssim_map.mean()), 4),
+        "mae": round(float(np.mean(np.abs(a_f - b_f))), 2),
+    }
 
 
 def build_capture_manifest(
@@ -37,7 +72,7 @@ def build_capture_manifest(
     height: int = 780,
     checkpoints: list[float] | None = None,
 ) -> dict:
-    ws = widths or DEFAULT_WIDTHS
+    ws = widths or [320, 360, 430, 570, 600, 900]
     pts = checkpoints or DEFAULT_POINTS
     captures = [
         {"width": w, "height": height, "p": p, "file": f"w{w}_p{str(p).replace('.', '_')}.png"}
@@ -53,80 +88,106 @@ def build_capture_manifest(
         "total_captures": len(captures),
         "assertions": [
             "Zero console errors or uncaught page errors",
-            "Every visible <canvas> satisfies canvas.width >= Math.floor(rect.width) (no stretched default 300x150 buffer)",
+            "Initial load checked BEFORE any resize (no stretched default 300x150 WebGL buffer)",
+            "Every visible <canvas> satisfies canvas.width >= Math.floor(rect.width * 0.9)",
             "document.documentElement.scrollWidth <= window.innerWidth (no horizontal overflow)",
-            "Matched bounding-box crop passed to tools/diff_viewer.py",
+            "Matched bounding-box crop / SSIM scored across mobile + 16:9 + 2:1 desktop",
         ],
         "captures": captures,
     }
 
 
-def run_playwright_capture(url: str, out_dir: Path, widths: list[int], height: int, pts: list[float]) -> dict:
+def run_playwright_capture(
+    url: str,
+    out_dir: Path,
+    viewports: list[tuple[int, int]],
+    pts: list[float],
+    ref_image: Path | None = None,
+) -> dict:
     if not has_playwright():
         raise RuntimeError(
-            "Playwright is not installed on this machine. Run `pip install playwright && playwright install chromium`, "
-            "or pass --manifest to export capture_plan.json for your browser runner."
+            "Playwright is not installed on this machine. Run `pip install playwright && python -m playwright install chromium`."
         )
     from playwright.sync_api import sync_playwright  # type: ignore
 
     out_dir.mkdir(parents=True, exist_ok=True)
     results = []
+    console_errors: list[str] = []
+
+    def probe_page(page):
+        return page.evaluate(
+            """() => {
+                const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+                const blurry = [];
+                for (const c of document.querySelectorAll('canvas')) {
+                    const r = c.getBoundingClientRect();
+                    if (r.width >= 100 && c.width < Math.floor(r.width * 0.9)) {
+                        blurry.push({ id: c.id || 'canvas', bufW: c.width, cssW: Math.round(r.width) });
+                    }
+                }
+                return { overflow, blurry, canvases: document.querySelectorAll('canvas').length };
+            }"""
+        )
+
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": widths[-1], "height": height})
-        console_errors: list[str] = []
+        page = browser.new_page(viewport={"width": viewports[2][0], "height": viewports[2][1]})
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda err: console_errors.append(str(err)))
 
         page.goto(url, wait_until="networkidle")
-        for w in widths:
-            page.set_viewport_size({"width": w, "height": height})
+        page.wait_for_timeout(200)
+        # 1. CRITICAL: check initial load BEFORE any resize event!
+        init_metrics = probe_page(page)
+        init_shot = out_dir / "initial_no_resize.png"
+        page.screenshot(path=str(init_shot))
+        init_ssim = compute_ssim_score(ref_image, init_shot) if (ref_image and ref_image.exists()) else None
+
+        # 2. Full aspect-ratio + checkpoint matrix
+        for w, h in viewports:
+            page.set_viewport_size({"width": w, "height": h})
             page.wait_for_timeout(120)
             for pt in pts:
                 page.evaluate("(val) => window.__motion && window.__motion.seek && window.__motion.seek(val)", pt)
-                page.wait_for_timeout(60)
-                metrics = page.evaluate(
-                    """() => {
-                        const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-                        const blurry = [];
-                        for (const c of document.querySelectorAll('canvas')) {
-                            const r = c.getBoundingClientRect();
-                            if (r.width >= 100 && c.width < Math.floor(r.width * 0.9)) {
-                                blurry.push({ id: c.id || 'canvas', bufW: c.width, cssW: Math.round(r.width) });
-                            }
-                        }
-                        return { overflow, blurry };
-                    }"""
-                )
-                fname = f"w{w}_p{str(pt).replace('.', '_')}.png"
+                page.wait_for_timeout(50)
+                m = probe_page(page)
+                fname = f"w{w}x{h}_p{str(pt).replace('.', '_')}.png"
                 page.screenshot(path=str(out_dir / fname))
-                results.append({"width": w, "p": pt, "file": fname, **metrics})
+                results.append({"width": w, "height": h, "p": pt, "file": fname, **m})
         browser.close()
 
     report = {
         "url": url,
         "console_errors": console_errors,
+        "initial_load_no_resize": {"file": "initial_no_resize.png", **init_metrics, "ssim_vs_ref": init_ssim},
         "captures": results,
-        "passed": (not console_errors) and all((not r["overflow"]) and (not r["blurry"]) for r in results),
+        "passed": (
+            (not console_errors)
+            and (not init_metrics["blurry"])
+            and (not init_metrics["overflow"])
+            and all((not r["overflow"]) and (not r["blurry"]) for r in results)
+        ),
     }
     (out_dir / "qa_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Multi-width deterministic capture & blur-assertion harness.")
+    p = argparse.ArgumentParser(description="Multi-width deterministic capture, blur & SSIM self-critique harness.")
     p.add_argument("--check", action="store_true", help="Report Playwright availability honestly")
     p.add_argument("--manifest", action="store_true", help="Emit deterministic capture_plan.json")
-    p.add_argument("--url", type=str, default="http://localhost:8080/", help="Target local preview URL")
+    p.add_argument("--url", type=str, default=None, help="Target local preview URL to capture")
+    p.add_argument("--ref-image", type=Path, default=None, help="Optional reference frame PNG/JPG for SSIM check")
+    p.add_argument("--quick", action="store_true", help="Capture 3 viewports x p=[0.0, 0.5, 1.0] for fast QA")
     p.add_argument("-o", "--out", type=Path, default=None, help="Output file (for --manifest) or directory (for capture)")
     args = p.parse_args()
 
     if args.check:
-        print(json.dumps({"playwright_installed": has_playwright(), "default_widths": DEFAULT_WIDTHS, "default_points": DEFAULT_POINTS}, indent=2))
+        print(json.dumps({"playwright_installed": has_playwright(), "default_viewports": DEFAULT_VIEWPORTS, "default_points": DEFAULT_POINTS}, indent=2))
         return
 
     if args.manifest or not args.url:
-        man = build_capture_manifest(url=args.url)
+        man = build_capture_manifest(url=args.url or "http://localhost:8080/")
         txt = json.dumps(man, indent=2)
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -136,9 +197,13 @@ def main() -> None:
             print(txt)
         return
 
+    vps = [(390, 844), (1280, 800), (1280, 640)] if args.quick else DEFAULT_VIEWPORTS
+    pts = [0.0, 0.5, 1.0] if args.quick else DEFAULT_POINTS
     out_dir = args.out or Path("qa_captures")
-    rep = run_playwright_capture(args.url, out_dir, DEFAULT_WIDTHS, 780, DEFAULT_POINTS)
+    rep = run_playwright_capture(args.url, out_dir, vps, pts, args.ref_image)
     print(json.dumps(rep, indent=2))
+    if not rep["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

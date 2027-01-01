@@ -146,7 +146,9 @@ def format_brief(
 - **3D / CAD Open-Source Backends (`v18`):**
   - Transparent RGBA 3D glass/metal sprites & animated physics `.glb` (`drop`/`hinge`/`cloth`/`soft`): `python tools/bob_bridge.py --status` (`bob 2.0`, MIT)
   - Precision B-rep CAD / watertight `lint` / SVG blueprint: `python tools/sculta_bridge.py --status` (MIT, WASM ready)
-  - Constrained local-model blueprint grammar: `grammar/motion_blueprint.gbnf` · on-demand specs: `python tools/engine_registry.py --topic <name>`"""
+  - Constrained local-model blueprint grammar: `grammar/motion_blueprint.gbnf` · on-demand specs: `python tools/engine_registry.py --topic <name>`
+  - Dense point tracking (CoTracker3/SEA-RAFT GPU bridge + CPU LK fallback): `python tools/neural_tracker.py --status`
+  - Compiled zero-dependency Rust/WASM physics core (`9.8 KB`): `rust/vim-physics/pkg/vim_physics.wasm`"""
     else:
         asset_block = "- Asset planner unavailable (run `python tools/asset_planner.py --motion \"...\"`)."
 

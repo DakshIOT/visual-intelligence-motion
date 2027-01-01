@@ -422,6 +422,38 @@ impl ParticleField {
     }
 }
 
+/// Zero-dependency C ABI exports so browsers/Node.js can call `vim_physics.wasm`
+/// directly via `WebAssembly.instantiate()` without needing `wasm-bindgen`.
+#[no_mangle]
+pub extern "C" fn vim_exact_spring_x(x: f32, v: f32, target: f32, halflife: f32, dt: f32) -> f32 {
+    exact_critically_damped_spring(x, v, target, halflife, dt).0
+}
+
+#[no_mangle]
+pub extern "C" fn vim_exact_spring_v(x: f32, v: f32, target: f32, halflife: f32, dt: f32) -> f32 {
+    exact_critically_damped_spring(x, v, target, halflife, dt).1
+}
+
+#[no_mangle]
+pub extern "C" fn vim_minimum_jerk(u: f32) -> f32 {
+    minimum_jerk(u)
+}
+
+#[no_mangle]
+pub extern "C" fn vim_project_flick(pos: f32, velocity_px_per_s: f32, decel_rate: f32) -> f32 {
+    project_flick_target(pos, velocity_px_per_s, decel_rate)
+}
+
+#[no_mangle]
+pub extern "C" fn vim_rubber_band(overshoot: f32, dimension: f32, coeff: f32) -> f32 {
+    rubber_band(overshoot, dimension, coeff)
+}
+
+#[no_mangle]
+pub extern "C" fn vim_step_sample(k: f32, c: f32, t: f32) -> f32 {
+    DampedSpring::new(1.0, k, c, 0.0).sample_step(t)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

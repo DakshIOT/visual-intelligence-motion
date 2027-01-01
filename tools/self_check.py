@@ -283,6 +283,51 @@ print(json.dumps({"cam": cam["camera_vs_ui_hint"], "zoom": cam["zoom_ratio"], "c
         pa_detail = f"caught={dpa['bad_caught_blockers']}, clean_ok={dpa['good_ok']}"
     record(check("pre_handoff_audit.py --demo", ok_pa, pa_detail))
 
+    # 5k. neural_tracker.py --status + CPU LK dense-grid smoke test on synthetic shifted video
+    ok_nt, out_nt = run([sys.executable, "tools/neural_tracker.py", "--status"])
+    nt_detail = ""
+    if ok_nt:
+        dnt = json.loads(out_nt)
+        nt_detail = f"backend={dnt['active_default_backend']}, gpu={dnt['gpu_hardware']['name'] if dnt.get('gpu_hardware') else 'none'}"
+    record(check("neural_tracker.py --status", ok_nt, nt_detail))
+
+    with tempfile.TemporaryDirectory() as td:
+        mv = Path(td) / "shift.mp4"
+        mk = (
+            f"import cv2, numpy as np; rng=np.random.default_rng(3); "
+            f"bg=cv2.GaussianBlur(rng.integers(40,220,(120,160,3),dtype=np.uint8),(3,3),0); "
+            f"w=cv2.VideoWriter(r'{mv}', cv2.VideoWriter_fourcc(*'mp4v'), 30, (160,120)); "
+            f"[w.write(cv2.warpAffine(bg, np.float32([[1,0,i*2],[0,1,0]]), (160,120))) for i in range(8)]; w.release()"
+        )
+        ok_mv, _ = run([sys.executable, "-c", mk])
+        ok_trk, out_trk = run([sys.executable, "tools/neural_tracker.py", str(mv), "--mode", "cpu", "--grid", "3", "--max-frames", "8"]) if ok_mv else (False, "gen fail")
+        trk_ok = False
+        trk_detail = ""
+        if ok_trk:
+            dtrk = json.loads(out_trk)
+            trk_ok = dtrk["backend"] == "cpu-lk-farneback" and dtrk["grid_points"] == 9 and dtrk["peak_mean_speed_px_frame"] > 0.5
+            trk_detail = f"pts={dtrk['grid_points']}, survived={dtrk['survived_ratio']}, peak={dtrk['peak_mean_speed_px_frame']}"
+        record(check("neural_tracker.py (CPU LK track)", trk_ok, trk_detail))
+
+    # 5l. Compiled Rust/WASM engine runtime test (`rust/vim-physics/pkg/vim_physics.wasm`)
+    wasm_path = ROOT / "rust" / "vim-physics" / "pkg" / "vim_physics.wasm"
+    if wasm_path.exists():
+        wjs = (
+            "import fs from 'node:fs';"
+            "const b = fs.readFileSync('./rust/vim-physics/pkg/vim_physics.wasm');"
+            "const { instance } = await WebAssembly.instantiate(b);"
+            "const e = instance.exports;"
+            "const sx = e.vim_exact_spring_x(0,0,100,0.1,0.5);"
+            "const mj = e.vim_minimum_jerk(0.5);"
+            "const fl = e.vim_project_flick(0,1000,0.99);"
+            "if (!(sx > 95 && sx < 100.1 && Math.abs(mj - 0.5) < 1e-5 && fl > 90)) process.exit(1);"
+            "console.log(`bytes=${b.length} sx=${sx.toFixed(2)} mj=${mj.toFixed(2)} fl=${fl.toFixed(1)}`);"
+        )
+        ok_w, out_w = run(["node", "--input-type=module", "-e", wjs])
+        record(check("rust/vim-physics WASM runtime", ok_w, out_w.splitlines()[-1] if out_w else "wasm failed"))
+    else:
+        record(check("rust/vim-physics WASM runtime", False, "pkg/vim_physics.wasm missing"))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -354,7 +399,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "tools/pre_handoff_audit.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md", "research/PRE_HANDOFF_GATE.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "tools/pre_handoff_audit.py", "tools/neural_tracker.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md", "research/PRE_HANDOFF_GATE.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():
