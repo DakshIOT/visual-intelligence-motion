@@ -37,3 +37,4 @@
 | `AudioDotWaveform` | [Audio-reactive voice visualizer](https://www.inspora.design/posts/audio-reactive-voice-visualizer) | Jakub Antalik | Multicolor audio-reactive dot/ASCII waveform states (`Thinking` / `Listening`) | queued |
 | `DistortionWaveShader` | [Distortion Waves Library](https://www.inspora.design/posts/distortion-waves-library) | Jakub Antalik | Rainbow distortion/blur waves around active transfer cards | queued |
 | `ZipFoldCollapse` | [zipping files](https://www.inspora.design/posts/zipping-files) | keshav | Folder zip collapse pulling multiple badges into one icon | queued |
+| Holo Pack Opener v2 (COBALT/BUBBLEGUM) | 17.37s 60fps (1920x1080) | 34-slice curling strip, 22-band ribbon sheet, shuffled 2-tier burst, hl=0.07/0.145s | v1->v2: faceless 3D bases + live SVG faces, silver underside curl, destination-o | **`8.0/10`** |

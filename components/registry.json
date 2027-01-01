@@ -336,6 +336,89 @@
         "PAPER_FRAGMENT_SHADER"
       ],
       "origin_motion": "Inspora: Interactive folding rooms (pending Daksh feel score)"
+    },
+    {
+      "id": "CylinderPortalCarousel",
+      "file": "components/CylinderPortalCarousel.js",
+      "status": "untested",
+      "best_feel": null,
+      "runs": 0,
+      "solves": "3D double-sided cylindrical ring carousel with SDF rounded cards + hyperbolic edge-flare & RGB chromatic dispersion lens post-pass",
+      "flow_hints": [
+        "rotational_swirl_or_tilt",
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "shading",
+        "desync"
+      ],
+      "signature_keywords": [
+        "cylinder",
+        "carousel",
+        "ring",
+        "portal",
+        "lens",
+        "dispersion",
+        "chromatic",
+        "chromatic aberration",
+        "3d carousel",
+        "gallery",
+        "showcase",
+        "curved cards"
+      ],
+      "dependencies": [
+        "spring",
+        "THREE"
+      ],
+      "exports": [
+        "CARD_VERTEX_SHADER",
+        "CARD_FRAGMENT_SHADER",
+        "HYPERBOLIC_LENS_VERTEX",
+        "HYPERBOLIC_LENS_FRAGMENT",
+        "computeRingCardPose"
+      ],
+      "origin_motion": "Downloads\\Test: 5-card 3D Cylinder Portal Carousel (pending Daksh feel score)"
+    },
+    {
+      "id": "HoloPackTear",
+      "file": "components/HoloPackTear.js",
+      "status": "verified",
+      "best_feel": 8.0,
+      "runs": 1,
+      "solves": "Interactive foil booster-pack tear-open, jagged metallic seam, wavy rainbow ribbon burst, tumbling confetti physics & cursor-angle iridescent holographic foil card glare",
+      "flow_hints": [
+        "radial_expand_zoom_or_pop",
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "shading",
+        "material"
+      ],
+      "signature_keywords": [
+        "pack",
+        "booster",
+        "tear",
+        "rip",
+        "foil",
+        "holo",
+        "holographic",
+        "confetti",
+        "rainbow ribbon",
+        "glare",
+        "collectible",
+        "card pack",
+        "unboxing"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "buildJaggedTearPoints",
+        "computeHoloFoilAngle",
+        "computeRibbonWaveY",
+        "ConfettiBurst"
+      ],
+      "origin_motion": "Hard Test: holo foil booster pack opener (pending Daksh feel score)"
     }
   ]
 }

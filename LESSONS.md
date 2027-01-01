@@ -85,3 +85,28 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 - **Bug:** Attaching `resize()` only to `window.addEventListener('resize', resize)` without calling it immediately on startup caused Three.js to keep its default **`300×150` px** internal buffer stretched across Daksh's full screen (blurring diagonal pen hatching into blue dots). Browser QA initially masked it because it resized the viewport before screenshotting!
 - **Invariant / Fix:** Always call `renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); resize();` **immediately after creating `WebGLRenderer`**, use `2×` supersampled HiDPI Canvas2D textures (`ctx.scale(2, 2)`) with `LinearMipmapLinearFilter` + anisotropy, and run initial-load visual QA **without** resizing first.
 - **Failure tag:** `polish`.
+
+## Aspect-Independent Post-Processing Lens Invariant (`cylinder-portal-carousel` v3, 2027-01-01)
+- **Bug:** Measuring edge distortion/blur directly in raw screen UV (`abs(vUv.x - 0.5) * 2.0`) looked `10/10` in a compact `1.15–1.3:1` preview pane, yet broke completely on wide `1.85:1` desktop Chrome — the entire 3D ring sat inside the un-warped middle `54%`, leaving flanking cards floating flat with zero hyperbolic wing flare!
+- **Invariant / Fix:** Always express screen-space lens/vignette/blur zones that couple to a 3D scene in **height-normalized units** (`float xUnit = abs(vUv.x - 0.5) * 2.0 * uScreenAspect;`) and verify across **BOTH** `1280×800` **AND** wide `1920×1080` desktop aspect ratios!
+- **Failure tags:** `desync`, `polish`.
+
+## Physical Tear, Live Vector Expressions & Surface Craft (`holo-pack-opener` v1 → v2, 2027-01-01, Daksh feel 8/10)
+- **What broke in v1 (caught by side-by-side full-timeline audit + Daksh's 13 reference crops):**
+  1. **Flat fake tear strip:** translating a flat rectangle sideways instead of ripping progressively left-to-right along a jagged white-rimmed seam and curling the torn left flap to reveal its brushed silver metallic underside (`buildCurlingTearStripSlices`).
+  2. **Disconnected burst FX:** spawning ribbons from a center point only after clicking instead of leaking a tightly fused 22-band pastel-neon ribbon sheet (with crisp translucent white band seams) out of **only the torn seam span `[0..tearX]`** as the user drags.
+  3. **Oval patch / dead static mascots on hover:** slapping a translucent oval sticker over baked eyes breaks immersion immediately, and static cards kill delight on hover. Fix: generate/inpaint spotless **faceless 3D bases (`*_base.png`)** using automated connected-component detection (checking preview sheets visually!) and let code draw alive, crisp vector faces (idle blink, cursor look, nervous `> <` + sweat drop, laughing `^ ^`, red hearts `♥ ♥`, wink, awe `o`, 4-point star eyes `✦ ✦`).
+  4. **One-sided pack & static reset:** missing the double-sided back face (centered vertical heat-seal fin, copy, white barcode sticker) revealed during the **3D spinning entrance** on reset, and skipping card shuffling + 2-tier depth burst + peeking card rising from inside the torn slit.
+  5. **Flat card surfaces:** omitting subtle procedural glitter micro-speckle grain, soft radial ground shadow underneath each floating mascot, continuous diagonal glass reflection streak (subtle at rest, gliding on tilt), and persistent prismatic rainbow border washes on rare cards.
+  6. **Overlay z-index & canvas feather traps:** drawing the curling foil strip on a higher-`z-index` canvas hid the DOM `"TEAR HERE —→"` prompt underneath it (fix: render the label directly on the strip canvas so it peels with the foil); fading ribbons with a cream-colored `fillRect` gradient painted a visible rectangle against a radial studio background (fix: feather with `globalCompositeOperation = 'destination-out'` inside an offscreen scratch canvas).
+- **Rules added:**
+  - Always extract **full-timeline contact sheets** covering *every* interaction beat (idle, drag-in-progress, peak burst, every hovered state, reset transition) — never audit only start + end frames.
+  - When a character changes expression during interaction, own the face in **code/SVG over a spotless faceless 3D body**, never with sticker patches.
+  - Always alpha-feather procedural FX sheets with `destination-out` on an offscreen buffer instead of painting background-colored fade rectangles.
+  - For double-sided physical objects that spin or flip, always build the real back face (seam, print, barcode/texture).
+- **Failure tags:** `material`, `shading`, `polish`, `icons`.
+
+
+## Holo Pack Opener v2 (COBALT/BUBBLEGUM) (2027-01-01, feel 8.0/10)
+- **Source:** 17.37s 60fps (1920x1080) | **Physics:** 34-slice curling strip, 22-band ribbon sheet, shuffled 2-tier burst, hl=0.07/0.145s | **Tags:** material, shading, polish, icons
+- **Lesson / Fix:** v1->v2: faceless 3D bases + live SVG faces, silver underside curl, destination-out feather, 3D back barcode spin. Full details logged above.
