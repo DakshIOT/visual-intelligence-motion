@@ -31,7 +31,7 @@
 | `RigidCapsulePhysics` | [gift stocks](https://www.inspora.design/posts/gift-stocks) | Sasha | 2D/3D gravity + collision packing inside curved glass capsule (`8/5`) | queued |
 | `CaretLightShader` | [Lamp follows cursor](https://www.inspora.design/posts/lamp-follows-cursor) | Anirudh Pareek | Caret-tracked moving light casting dynamic radial glow on typography | queued |
 | `EraserDebrisMask` | [digital eraser](https://www.inspora.design/posts/digital-eraser) | Vaibhav Aggarwal | Destructive erase mask spawning persistent sweepable crumb particles | queued |
-| `SlotPaperExtrusion` | [AI receipt animation](https://www.inspora.design/posts/ai-receipt-animation) | Shaig | Slot-clipped paper extrusion unrolling upward (`$24.80`) | queued |
+| `SlotPaperExtrusion` | [AI receipt animation](https://www.inspora.design/posts/ai-receipt-animation) | Shaig | Slot-clipped paper extrusion unrolling upward (`$24.80`) | **`10.0/10` (`SlotPaperExtrusion` added & verified)** |
 | `DitherWaveShader` | [dither waves](https://www.inspora.design/posts/dither-waves) | Cristian Javier | Multicolored dithered pixel-wave shader sweeping over UI cards | queued |
 | `EdgeGlowShader` | [SwiftUI edge glow](https://www.inspora.design/posts/swiftui-edge-glow) | sucodee | Multi-stop animated screen-edge glow synced to state (`€680.00`) | queued |
 | `AudioDotWaveform` | [Audio-reactive voice visualizer](https://www.inspora.design/posts/audio-reactive-voice-visualizer) | Jakub Antalik | Multicolor audio-reactive dot/ASCII waveform states (`Thinking` / `Listening`) | queued |
@@ -42,3 +42,4 @@
 | Magical Coupon Vortex | 3.0s 60fps (2160x2160) | 2600 pts C-arc Bezier, min-jerk WASM, 2.45s total | 10/10 first showing! source-over pastel rainbow glitter (avoid lighter white blo | **`10.0/10`** |
 | Magical Coupon Odometer | 3.0s 60fps (2160x2160) | single-step roll, static £ & ., tabular-nums, WASM min-jerk | 10/10! CSS overflow:hidden shifts inline-block baseline vs static chars — wrap £ | **`10.0/10`** |
 | SkyDive Liquid-Glass SDF Icon | 10.0s 60fps 4K (3840x2160, 640p proxy) | 7-lobe sminPoly k=0.0085, rimMask Fresnel, min-dim WebGL coords, figure-8 dart orbit, WASM | Qualitative approval ('SPOT ON', no numeric given — logged conservatively 9.0).  | **`9.0/10`** |
+| Marlow Coffee Thermal Receipt | 29.5s 30fps (1490x1080, 960p auto-downscale) | clipped slot feed, Floyd-Steinberg 1-bit dither, Bayer 4x4 btn sweep, serrated tear stub, grab-offset pendulum, WASM | 10/10! New 16th engine SlotPaperExtrusion.js. Layout rules: push card stage down | **`10.0/10`** |

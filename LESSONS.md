@@ -79,3 +79,7 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 ## SkyDive Liquid-Glass SDF Icon (2027-01-01, feel 9.0/10)
 - **Source:** 10.0s 60fps 4K (3840x2160, 640p proxy) | **Physics:** 7-lobe sminPoly k=0.0085, rimMask Fresnel, min-dim WebGL coords, figure-8 dart orbit, WASM | **Tags:** shading, material, polish
 - **Lesson / Fix:** Qualitative approval ('SPOT ON', no numeric given — logged conservatively 9.0). Fixes: tight sminPoly k=0.0085 for sculpted valleys, clamp dart rim stretch (no detached orb), mask SDF grad to outer rim (zero Voronoi inner creases), analyze_motion.py auto-downscale max_width=960 (prevents 4K float32 OOM).
+
+## Marlow Coffee Thermal Receipt (2027-01-01, feel 10.0/10)
+- **Source:** 29.5s 30fps (1490x1080, 960p auto-downscale) | **Physics:** clipped slot feed, Floyd-Steinberg 1-bit dither, Bayer 4x4 btn sweep, serrated tear stub, grab-offset pendulum, WASM | **Tags:** material, polish
+- **Lesson / Fix:** 10/10! New 16th engine SlotPaperExtrusion.js. Layout rules: push card stage down for tall upward extrusion headroom, place paper-slot-mask z-index flush at slot mouth, keep drag hints clear of hero receipt photo.

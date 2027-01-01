@@ -238,7 +238,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Self-evolving feel engine registry manager.")
     p.add_argument("--list", action="store_true", help="List all registered engines")
     p.add_argument("--topic", type=str, default=None, help="Compact on-demand spec by topic: core|physics|shading|particles|3d|typography|interactive|assets|tooling|all")
-    p.add_argument("--stats", action="store_true", help="Show coverage, verified %, and orphan checks")
+    p.add_argument("--stats", action="store_true", help="Show coverage, verified %%, and orphan checks")
     p.add_argument("--match", type=str, default=None, help="Match motion description against registry")
     p.add_argument("--flow", type=str, default="", help="Optional flow_type_hint from analyze_motion.py")
     p.add_argument("--tags", type=str, default="", help="Optional comma-separated failure tags")

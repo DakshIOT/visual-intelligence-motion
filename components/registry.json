@@ -583,6 +583,46 @@
         "seatOnParent"
       ],
       "origin_motion": "anatomy MIT distillation (v24)"
+    },
+    {
+      "id": "SlotPaperExtrusion",
+      "file": "components/SlotPaperExtrusion.js",
+      "status": "verified",
+      "best_feel": 10.0,
+      "runs": 1,
+      "solves": "Physical thermal-receipt paper extrusion through clipped printer slot, Floyd-Steinberg 1-bit dither halftone photos, Bayer 4x4 dither progress buttons, serrated tear edges & grab-offset pendulum tear-off physics",
+      "flow_hints": [
+        "rigid_translation",
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [],
+      "signature_keywords": [
+        "receipt",
+        "thermal",
+        "printer",
+        "paper",
+        "extrusion",
+        "dither",
+        "halftone",
+        "bayer",
+        "floyd-steinberg",
+        "tear",
+        "serrated",
+        "ticket",
+        "dispenser",
+        "marlow"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "applyFloydSteinbergDither",
+        "buildSerratedEdgePoints",
+        "sampleExtrusionFeed",
+        "computeTearPendulumPose",
+        "bayerThreshold4x4"
+      ],
+      "origin_motion": "Marlow Coffee Thermal Receipt (10/10)"
     }
   ]
 }
