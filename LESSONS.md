@@ -110,3 +110,7 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 ## Holo Pack Opener v2 (COBALT/BUBBLEGUM) (2027-01-01, feel 8.0/10)
 - **Source:** 17.37s 60fps (1920x1080) | **Physics:** 34-slice curling strip, 22-band ribbon sheet, shuffled 2-tier burst, hl=0.07/0.145s | **Tags:** material, shading, polish, icons
 - **Lesson / Fix:** v1->v2: faceless 3D bases + live SVG faces, silver underside curl, destination-out feather, 3D back barcode spin. Full details logged above.
+
+## SAMPLES 01 Vintage Cassette Crate (v1->v5) (2027-01-01, feel 7.0/10)
+- **Source:** 6.5s 60fps (720x900) | **Physics:** k=389.3, c=31.4, zeta=0.795, Gaussian lift, WASM+JS | **Tags:** shading, material, polish
+- **Lesson / Fix:** Bob v2.0 GLB (already Y-up! Box3 guard), RoomEnvironment envIntensity=0.58, obsidian ABS 0x09090b, matte label envMap=0.22, 4/9 photo labels (HTTP 429 rest). See research/CASSETTE_REALISM_STUDY.md.

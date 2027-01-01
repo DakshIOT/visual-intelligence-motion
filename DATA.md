@@ -38,3 +38,4 @@
 | `DistortionWaveShader` | [Distortion Waves Library](https://www.inspora.design/posts/distortion-waves-library) | Jakub Antalik | Rainbow distortion/blur waves around active transfer cards | queued |
 | `ZipFoldCollapse` | [zipping files](https://www.inspora.design/posts/zipping-files) | keshav | Folder zip collapse pulling multiple badges into one icon | queued |
 | Holo Pack Opener v2 (COBALT/BUBBLEGUM) | 17.37s 60fps (1920x1080) | 34-slice curling strip, 22-band ribbon sheet, shuffled 2-tier burst, hl=0.07/0.145s | v1->v2: faceless 3D bases + live SVG faces, silver underside curl, destination-o | **`8.0/10`** |
+| SAMPLES 01 Vintage Cassette Crate (v1->v5) | 6.5s 60fps (720x900) | k=389.3, c=31.4, zeta=0.795, Gaussian lift, WASM+JS | Bob v2.0 GLB (already Y-up! Box3 guard), RoomEnvironment envIntensity=0.58, obsi | **`7.0/10`** |

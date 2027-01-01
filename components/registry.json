@@ -443,6 +443,43 @@
         "loadVimPhysics"
       ],
       "origin_motion": "rust/vim-physics"
+    },
+    {
+      "id": "DiagonalCrateStack",
+      "file": "components/DiagonalCrateStack.js",
+      "status": "untested",
+      "best_feel": 7.0,
+      "runs": 1,
+      "solves": "Diagonal 3D cassette/record crate stack with Gaussian pop-forward lift, modular wrap & synced dual reel-hub spin",
+      "flow_hints": [
+        "mixed_or_fluid_field"
+      ],
+      "failure_tags_addressed": [
+        "timing",
+        "shading",
+        "material"
+      ],
+      "signature_keywords": [
+        "cassette",
+        "tape",
+        "crate",
+        "diagonal",
+        "record",
+        "music player",
+        "vinyl",
+        "reel",
+        "stack"
+      ],
+      "dependencies": [
+        "spring"
+      ],
+      "exports": [
+        "wrapSignedOffset",
+        "computeCrateItemPose",
+        "nearestCrateIndex",
+        "stepReelAngles"
+      ],
+      "origin_motion": "SAMPLES 01 Cassette Crate (720x900 60fps)"
     }
   ]
 }
