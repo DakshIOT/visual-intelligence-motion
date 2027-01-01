@@ -187,9 +187,57 @@ def add_engine(args: argparse.Namespace) -> dict:
     return entry
 
 
+TOPIC_FILTERS: dict[str, dict] = {
+    "core": {"desc": "Always-on spring & interpolation primitives", "engines": ["spring"]},
+    "physics": {"desc": "Springs, curved folds, rigid/soft/cloth offline clips via Bob v2.0", "tags": ["timing", "material"], "tool": "python tools/bob_bridge.py --spec anim physics"},
+    "shading": {"desc": "GLSL/SDF liquid unions, angle-driven glare, lens dispersion, hatching", "tags": ["shading", "notch"]},
+    "particles": {"desc": "Material particles, confetti bursts, ASCII/glyph fields", "keywords": ["particle", "glyph", "confetti", "grass", "sand"]},
+    "3d": {"desc": "Pop-up origami folds, 3D carousels, Bob GLB/RGBA & Sculta CAD", "keywords": ["3d", "fold", "book", "carousel", "cylinder", "pack"], "tool": "python tools/bob_bridge.py --status && python tools/sculta_bridge.py --status"},
+    "typography": {"desc": "Odometer rolls, tabular numerals, crisp font balance", "keywords": ["odometer", "digit", "counter"]},
+    "interactive": {"desc": "Drag-to-rip seams, hover morphs, notch popovers, gesture interrupts", "keywords": ["popover", "tear", "drag", "hover", "notch"]},
+    "assets": {"desc": "Hybrid routing: image model vs. Bob v2.0 transparent RGBA/GLB vs. SVG vs. code", "tool": "python tools/asset_planner.py --motion \"...\""},
+    "tooling": {"desc": "External bridges, grammar & research ingestion", "tool": "research/OPEN_SOURCE_INTEGRATIONS.md | grammar/motion_blueprint.gbnf | tools/research_ingest.py"},
+}
+
+
+def get_topic_spec(topic: str) -> dict:
+    t = (topic or "core").lower().strip()
+    reg = load_registry()
+    all_eng = reg.get("engines", [])
+    if t == "all":
+        return {
+            "topic": "all",
+            "available_topics": sorted(TOPIC_FILTERS.keys()),
+            "engines": [{"id": e["id"], "file": e["file"], "status": e["status"], "feel": e.get("best_feel")} for e in all_eng],
+        }
+    spec = TOPIC_FILTERS.get(t)
+    if not spec:
+        return {"ok": False, "error": f"Unknown topic '{topic}'", "available_topics": sorted(TOPIC_FILTERS.keys())}
+    picked = []
+    for e in all_eng:
+        if "engines" in spec and e["id"] in spec["engines"]:
+            picked.append(e)
+            continue
+        if "tags" in spec and set(spec["tags"]) & {x.lower() for x in e.get("failure_tags_addressed", [])}:
+            picked.append(e)
+            continue
+        if "keywords" in spec and any(kw in " ".join(e.get("signature_keywords", [])).lower() or kw in e["solves"].lower() for kw in spec["keywords"]):
+            picked.append(e)
+    return {
+        "topic": t,
+        "summary": spec["desc"],
+        "extra_tool": spec.get("tool"),
+        "engines": [
+            {"id": e["id"], "file": e["file"], "status": e["status"], "best_feel": e.get("best_feel"), "exports": e.get("exports", []), "solves": e["solves"]}
+            for e in picked
+        ],
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Self-evolving feel engine registry manager.")
     p.add_argument("--list", action="store_true", help="List all registered engines")
+    p.add_argument("--topic", type=str, default=None, help="Compact on-demand spec by topic: core|physics|shading|particles|3d|typography|interactive|assets|tooling|all")
     p.add_argument("--stats", action="store_true", help="Show coverage, verified %, and orphan checks")
     p.add_argument("--match", type=str, default=None, help="Match motion description against registry")
     p.add_argument("--flow", type=str, default="", help="Optional flow_type_hint from analyze_motion.py")
@@ -208,6 +256,8 @@ def main() -> None:
 
     if args.add:
         print(json.dumps(add_engine(args), indent=2))
+    elif args.topic is not None:
+        print(json.dumps(get_topic_spec(args.topic), indent=2))
     elif args.stats:
         print(json.dumps(registry_stats(), indent=2))
     elif args.match is not None:

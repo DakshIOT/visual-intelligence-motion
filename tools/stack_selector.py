@@ -141,6 +141,7 @@ def select_stack(
                 why.append("Zero bundler delay, full WebGL z-buffer, instant browser QA loop.")
             shader_lang = "GLSL (WebGL2) — upgrade to WGSL (WebGPU) for heavy compute"
             why.append("Note: for flat pop-up cutouts inside 3D rooms, use `OrthographicCamera` + `projectIsoCardPoint` so cutouts NEVER float or skew!")
+            why.append("Asset lane: use Bob v2.0 (`tools/bob_bridge.py`) for path-traced glass/metal RGBA sprites or animated `.glb` physics props (`drop`/`hinge`/`cloth`/`soft`), and Sculta (`tools/sculta_bridge.py`) for precision CAD/`STEP`/SVG blueprints.")
             fallback = "Canvas2D procedural fallback or static crisp keyframe image if WebGL context fails."
         elif is_shader:
             library = ("React + Three.js / OGL full-screen quad" if is_react else "Vanilla WebGL2 / Three.js shader quad") + " + `components/LiquidNotchSDF.js`"

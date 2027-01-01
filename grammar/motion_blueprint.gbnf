@@ -1,0 +1,58 @@
+# GBNF Grammar for Visual Intelligence Motion Blueprint JSON
+# Constrains local / lightweight LLMs (llama.cpp, Qwen, Llama, Mistral, etc.)
+# to emit strictly valid `motion_blueprint.json` output on the first try.
+#
+# Pattern inspired by structured grammar-constrained decoding for small coding agents.
+
+root ::= ws "{" ws
+  "\"schema_version\"" ws ":" ws int "," ws
+  "\"source_video\"" ws ":" ws string "," ws
+  "\"timing\"" ws ":" ws timing "," ws
+  "\"physics\"" ws ":" ws physics "," ws
+  "\"camera\"" ws ":" ws camera "," ws
+  "\"stack\"" ws ":" ws stack "," ws
+  "\"asset_strategy\"" ws ":" ws asset-strategy "," ws
+  "\"keyframes\"" ws ":" ws keyframe-array
+  ws "}" ws
+
+timing ::= "{" ws
+  "\"duration_s\"" ws ":" ws number "," ws
+  "\"native_fps\"" ws ":" ws number "," ws
+  "\"shot_cuts\"" ws ":" ws int
+  ws "}"
+
+physics ::= "{" ws
+  "\"curve\"" ws ":" ws curve-enum "," ws
+  "\"stiffness_k\"" ws ":" ws number "," ws
+  "\"damping_c\"" ws ":" ws number "," ws
+  "\"overshoot_pct\"" ws ":" ws number "," ws
+  "\"settle_ms\"" ws ":" ws number
+  ws "}"
+
+camera ::= "{" ws
+  "\"kind\"" ws ":" ws camera-enum "," ws
+  "\"zoom_ratio\"" ws ":" ws number
+  ws "}"
+
+stack ::= "{" ws
+  "\"primary_language\"" ws ":" ws string "," ws
+  "\"shader_language\"" ws ":" ws string "," ws
+  "\"engine_file\"" ws ":" ws string
+  ws "}"
+
+asset-strategy ::= "\"code-only\"" | "\"hybrid\"" | "\"asset-heavy\"" | "\"code-first-optional-assets\""
+
+curve-enum ::= "\"spring\"" | "\"cubic-bezier\"" | "\"linear\"" | "\"stepped\""
+camera-enum ::= "\"static_camera\"" | "\"camera_zoom\"" | "\"camera_pan\"" | "\"camera_pan_and_zoom\"" | "\"camera_rotation\""
+
+keyframe-array ::= "[" ws (keyframe (ws "," ws keyframe)*)? ws "]"
+keyframe ::= "{" ws
+  "\"t\"" ws ":" ws number "," ws
+  "\"p\"" ws ":" ws number
+  ws "}"
+
+string ::= "\"" char* "\""
+char ::= [^"\\\x00-\x1F] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4})
+number ::= "-"? ("0" | [1-9][0-9]*) ("." [0-9]+)?
+int ::= "0" | [1-9][0-9]*
+ws ::= [ \t\n\r]*

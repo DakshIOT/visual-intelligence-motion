@@ -234,6 +234,48 @@ print(json.dumps({"cam": cam["camera_vs_ui_hint"], "zoom": cam["zoom_ratio"], "c
         cc_detail = f"cam={dcc['cam']} ({dcc['zoom']}x), cuts={dcc['cuts']}, shots={dcc['shots']}"
     record(check("analyze_motion (camera zoom + shot cuts)", cc_ok, cc_detail))
 
+    # 5j. Open-source bridges & GBNF grammar (Bob v2.0 MIT, Sculta MIT, Firecrawl external-CLI only)
+    ok_bb, out_bb = run([sys.executable, "tools/bob_bridge.py", "--status"])
+    bb_ok = False
+    bb_detail = ""
+    if ok_bb:
+        dbb = json.loads(out_bb)
+        bb_ok = (dbb.get("license") == "MIT") and (len(dbb.get("templates", [])) >= 4)
+        bb_detail = f"installed={dbb['installed']}, ver={dbb.get('version')}"
+    record(check("bob_bridge.py --status", bb_ok, bb_detail))
+
+    ok_sc, out_sc = run([sys.executable, "tools/sculta_bridge.py", "--status"])
+    sc_ok = False
+    sc_detail = ""
+    if ok_sc:
+        dsc = json.loads(out_sc)
+        sc_ok = dsc.get("license") == "MIT"
+        sc_detail = f"available={dsc['available']}, mode={dsc['mode']}"
+    record(check("sculta_bridge.py --status", sc_ok, sc_detail))
+
+    ok_ri, out_ri = run([sys.executable, "tools/research_ingest.py", "--status"])
+    ri_ok = False
+    ri_detail = ""
+    if ok_ri:
+        dri = json.loads(out_ri)
+        ri_ok = "Zero AGPL" in dri.get("license_boundary", "")
+        ri_detail = f"npx={dri['npx_available']}, fallback=urllib"
+    record(check("research_ingest.py --status", ri_ok, ri_detail))
+
+    ok_tp, out_tp = run([sys.executable, "tools/engine_registry.py", "--topic", "physics"])
+    tp_ok = False
+    tp_detail = ""
+    if ok_tp:
+        dtp = json.loads(out_tp)
+        tp_ok = (dtp.get("topic") == "physics") and (len(dtp.get("engines", [])) >= 1)
+        tp_detail = f"engines={len(dtp.get('engines', []))}"
+    record(check("engine_registry.py --topic", tp_ok, tp_detail))
+
+    gbnf = ROOT / "grammar" / "motion_blueprint.gbnf"
+    g_txt = gbnf.read_text(encoding="utf-8") if gbnf.exists() else ""
+    g_ok = gbnf.exists() and ("root ::=" in g_txt) and ("keyframes" in g_txt)
+    record(check("grammar/motion_blueprint.gbnf", g_ok, f"{gbnf.stat().st_size} bytes" if gbnf.exists() else "missing"))
+
     # 6. Node.js ES module checks — dynamically verifies EVERY engine in components/registry.json
     node_script = """
 import fs from 'node:fs';
@@ -305,7 +347,7 @@ console.log(`${reg.engines.length}/${reg.engines.length} registered JS engines v
     # 8. Optional global skill sync check
     if GLOBAL_SKILL.exists():
         drift = []
-        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md"]:
+        for rel in ["SKILL.md", "LESSONS.md", "DATA.md", "BENCHMARK.md", "EVOLUTION.md", "memory/history.jsonl", "components/registry.json", "components/spring.js", "components/PopUpBookFold.js", "tools/zeroframe_test.py", "tools/evolve.py", "tools/extract_tokens.py", "tools/engine_registry.py", "tools/stack_selector.py", "tools/asset_planner.py", "tools/scene_blueprint.py", "tools/capture_and_diff.py", "tools/bob_bridge.py", "tools/sculta_bridge.py", "tools/research_ingest.py", "grammar/motion_blueprint.gbnf", "research/STACK_DECISION_MATRIX.md", "research/ASSET_GENERATION.md", "research/KNOWLEDGE_CANON.md", "research/OPEN_SOURCE_INTEGRATIONS.md"]:
             src = ROOT / rel
             dst = GLOBAL_SKILL / rel
             if not dst.exists() or src.read_bytes() != dst.read_bytes():

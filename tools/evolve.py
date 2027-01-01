@@ -45,7 +45,7 @@ SYNC_FILES = [
     "VIDEO_MODELS.md",
     "AGENT_HANDOFF.md",
 ]
-SYNC_DIRS = ["tools", "components", "research", "templates", "memory"]
+SYNC_DIRS = ["tools", "components", "research", "templates", "memory", "grammar"]
 
 
 def load_history() -> list[dict]:

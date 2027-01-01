@@ -105,7 +105,9 @@ def plan_assets(motion_desc: str = "", tokens: dict | None = None) -> dict:
         "use_vector_icons": use_vectors,
         "keep_strictly_in_code": keep_in_code,
         "provider_adapters": [
-            "Antigravity built-in `image-generator` subagent (Nano Banana)",
+            "Bob v2.0 (`tools/bob_bridge.py`) — MIT headless 3D props/glass/metal/soft/cloth RGBA PNG (`transparent=true`, zero cutout halos!) & animated `.glb`",
+            "Sculta (`tools/sculta_bridge.py`) — MIT precision B-rep CAD parts, `lint`, SVG blueprints & GLB inspect (`npx -y sculta-3d` WASM)",
+            "Antigravity built-in `image-generator` subagent (Nano Banana) — photographic plates & cute organic mascots",
             "Gemini API image generation (`gemini-2.5-flash-image` / Imagen)",
             "External local/cloud model (Flux, SDXL, ComfyUI, OpenAI image gen)",
         ],
