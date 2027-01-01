@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | `CurvedFoldCard` | [Interactive folding rooms.](https://www.inspora.design/posts/interactive-folding-rooms) | Dakshie | Multi-panel 3D pop-up fold between scenes (directly hits Curator tag `shading` 3×) | queued |
 | `CurvedFoldCard` | [Magical coupon animation](https://www.inspora.design/posts/magical-coupon-animation) | Mehran | Iridescent holographic glare cards dissolving to sparkles (`£40.20` readout) | **`10/10` (`MaterialParticles` + `OdometerDigit` verified)** |
-| `LiquidNotchSDF` | [Skydive icon](https://www.inspora.design/posts/skydive-icon) | Gavin Nelson | Glassy pill button morphing smoothly into glowing cloud icon | queued |
+| `LiquidNotchSDF` | [Skydive icon](https://www.inspora.design/posts/skydive-icon) | Gavin Nelson | Glassy pill button morphing smoothly into glowing cloud icon | **`9.0/10` (`SPOT ON` qualitative approval; `LiquidNotchSDF` verified)** |
 | `LiquidNotchSDF` | [carousel turns into top navigation](https://www.inspora.design/posts/carousel-turns-into-top-navigation) | Raksha T | Shared-element morph from rounded cards into top circular strip | queued |
 | `LiquidNotchSDF` | [dark / light toggle](https://www.inspora.design/posts/dark-light-toggle) | Sergi Zal | Pill eclipse transition with cratered moon ↔ sun & starry sky | queued |
 | `MaterialParticles` | [Orbs components](https://www.inspora.design/posts/orbs-components) | Adi | Three dotted orb shaders (`Moon`, `Ripple`, `Drape`) in one frame | queued |
@@ -41,3 +41,4 @@
 | SAMPLES 01 Vintage Cassette Crate (v1->v5) | 6.5s 60fps (720x900) | k=389.3, c=31.4, zeta=0.795, Gaussian lift, WASM+JS | Bob v2.0 GLB (already Y-up! Box3 guard), RoomEnvironment envIntensity=0.58, obsi | **`7.0/10`** |
 | Magical Coupon Vortex | 3.0s 60fps (2160x2160) | 2600 pts C-arc Bezier, min-jerk WASM, 2.45s total | 10/10 first showing! source-over pastel rainbow glitter (avoid lighter white blo | **`10.0/10`** |
 | Magical Coupon Odometer | 3.0s 60fps (2160x2160) | single-step roll, static £ & ., tabular-nums, WASM min-jerk | 10/10! CSS overflow:hidden shifts inline-block baseline vs static chars — wrap £ | **`10.0/10`** |
+| SkyDive Liquid-Glass SDF Icon | 10.0s 60fps 4K (3840x2160, 640p proxy) | 7-lobe sminPoly k=0.0085, rimMask Fresnel, min-dim WebGL coords, figure-8 dart orbit, WASM | Qualitative approval ('SPOT ON', no numeric given — logged conservatively 9.0).  | **`9.0/10`** |

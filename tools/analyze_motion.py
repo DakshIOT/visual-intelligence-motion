@@ -42,15 +42,18 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def load_frames(video_path: Path, stride: int, max_frames: int) -> tuple[list[np.ndarray], dict]:
+def load_frames(video_path: Path, stride: int, max_frames: int, max_width: int = 960) -> tuple[list[np.ndarray], dict]:
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise RuntimeError(f"Could not open video: {video_path}")
 
     native_fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
     total_reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    src_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    src_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    scale = min(1.0, max_width / max(src_width, 1))
+    width = max(2, int(round(src_width * scale / 2) * 2)) if scale < 1.0 else src_width
+    height = max(2, int(round(src_height * scale / 2) * 2)) if scale < 1.0 else src_height
 
     frames: list[np.ndarray] = []
     idx = 0
@@ -59,6 +62,8 @@ def load_frames(video_path: Path, stride: int, max_frames: int) -> tuple[list[np
         if not ok:
             break
         if idx % stride == 0:
+            if scale < 1.0:
+                frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
             frames.append(frame)
         idx += 1
     cap.release()
@@ -67,10 +72,13 @@ def load_frames(video_path: Path, stride: int, max_frames: int) -> tuple[list[np
         raise RuntimeError(f"Need at least 2 frames to analyze motion (got {len(frames)})")
 
     eff_fps = native_fps / stride
+    resize_note = f" Auto-downscaled from {src_width}x{src_height} -> {width}x{height} to prevent float32 OOM." if scale < 1.0 else ""
     meta = {
         "video": str(video_path),
         "width": width,
         "height": height,
+        "source_width": src_width,
+        "source_height": src_height,
         "native_fps": round(native_fps, 4),
         "stride": stride,
         "effective_fps": round(eff_fps, 4),
@@ -80,7 +88,8 @@ def load_frames(video_path: Path, stride: int, max_frames: int) -> tuple[list[np
         "sampling_note": (
             "Analyzed native fps frames" if stride == 1 else f"Sampled every {stride} frames ({eff_fps:.2f} fps)"
         )
-        + ". Optical flow preview uses CPU Farneback (not RAFT/SEA-RAFT/CoTracker3).",
+        + ". Optical flow preview uses CPU Farneback (not RAFT/SEA-RAFT/CoTracker3)."
+        + resize_note,
     }
     return frames, meta
 

@@ -179,9 +179,9 @@
     {
       "id": "LiquidNotchSDF",
       "file": "components/LiquidNotchSDF.js",
-      "status": "untested",
-      "best_feel": null,
-      "runs": 0,
+      "status": "verified",
+      "best_feel": 9.0,
+      "runs": 1,
       "solves": "Infinite-resolution WebGL fragment-shader polynomial smooth-min (smin) union for liquid/gooey notches, morphing pills, droplets & soft optical penumbra with zero responsive desync",
       "flow_hints": [
         "mixed_or_fluid_field",

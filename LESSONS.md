@@ -75,3 +75,7 @@ Pipeline receipts (`run_pipeline.py` on native-60fps 540p copy + full 1080p isol
 ## Magical Coupon Odometer (2027-01-01, feel 10.0/10)
 - **Source:** 3.0s 60fps (2160x2160) | **Physics:** single-step roll, static £ & ., tabular-nums, WASM min-jerk | **Tags:** polish
 - **Lesson / Fix:** 10/10! CSS overflow:hidden shifts inline-block baseline vs static chars — wrap £ and . in identical height/overflow/vertical-align boxes for 0px baseline parity.
+
+## SkyDive Liquid-Glass SDF Icon (2027-01-01, feel 9.0/10)
+- **Source:** 10.0s 60fps 4K (3840x2160, 640p proxy) | **Physics:** 7-lobe sminPoly k=0.0085, rimMask Fresnel, min-dim WebGL coords, figure-8 dart orbit, WASM | **Tags:** shading, material, polish
+- **Lesson / Fix:** Qualitative approval ('SPOT ON', no numeric given — logged conservatively 9.0). Fixes: tight sminPoly k=0.0085 for sculpted valleys, clamp dart rim stretch (no detached orb), mask SDF grad to outer rim (zero Voronoi inner creases), analyze_motion.py auto-downscale max_width=960 (prevents 4K float32 OOM).
