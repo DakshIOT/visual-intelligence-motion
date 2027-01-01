@@ -4,17 +4,17 @@
 
 ### Seeing, understanding, modeling, and coding motion like a human
 
-![Self-Check](https://img.shields.io/badge/self--check-16%2F16%20passing-10b981?style=for-the-badge)
-![Version](https://img.shields.io/badge/evolution-v15%20living-2563eb?style=for-the-badge)
-![Engines](https://img.shields.io/badge/feel%20engines-8%20%E2%86%92%20%E2%88%9E-0891b2?style=for-the-badge)
-![Calendar](https://img.shields.io/badge/Calendar%20Popover-9%2F10%20%E2%AD%90-f59e0b?style=for-the-badge)
-![VELUM](https://img.shields.io/badge/VELUM%202026-9%2F10%20%E2%AD%90-7c3aed?style=for-the-badge)
+![Self-Check](https://img.shields.io/badge/self--check-28%2F28%20passing-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/evolution-v23%20living-2563eb?style=for-the-badge)
+![Engines](https://img.shields.io/badge/feel%20engines-12%20%E2%86%92%20%E2%88%9E-0891b2?style=for-the-badge)
+![WASM](https://img.shields.io/badge/Rust%2FWASM-9.8%20KB%20live-f59e0b?style=for-the-badge)
+![Experiments](https://img.shields.io/badge/experiments-private-475569?style=for-the-badge)
 
 **AI samples frames. Humans construct motion.**
 
 *A self-evolving, model-agnostic **Visual Intelligence** repo — brain, infinite feel-engine library, auto language/stack selector, hybrid asset planner, and thin agent skill — so **any** coding model (frontier or lightweight/open-weight) can see, measure, feel, and build reference animations into real apps and websites.*
 
-[Architecture](#-architecture) · [v15 Loop](#-v15-self-evolving-motion-os) · [Physics & Math](#-physics--motion-math) · [Infinite Engines](#-infinite-feel-engine-library-components) · [Stack & Assets](#-auto-stack--hybrid-asset-strategy) · [Knowledge Canon](#-knowledge-canon--research) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
+[Architecture](#-architecture) · [Self-Evolving OS](#-self-evolving-motion-os) · [Physics & Math](#-physics--motion-math) · [Infinite Engines](#-infinite-feel-engine-library-components) · [Stack & Assets](#-auto-stack--hybrid-asset-strategy) · [Knowledge Canon](#-knowledge-canon--research) · [Quick Start](#-quick-start) · [Experiments](#-experiments)
 
 </div>
 
@@ -34,7 +34,7 @@ Most "video-to-animation" workflows fail for the same reason: a model eyeballs a
 
 ---
 
-## 🚀 v15 Self-Evolving Motion OS
+## 🚀 Self-Evolving Motion OS
 
 ![v15 Self-Evolving Motion OS — Infinite Engines, Any Language, Hybrid Assets](assets/infinite_evolution_loop.svg)
 
@@ -149,13 +149,17 @@ No fixed cap — every motion pattern that solves a real clip graduates into **[
 | Engine | Status | Best Feel | What It Solves |
 |---|---|---|---|
 | [spring.js](components/spring.js) | `core` | `9/10` | RK4 `DampedSpring`, Daniel Holden `exactCriticallyDampedSpring` (`halflife`), `Inertializer`, **Freya `expDecay`**, **IQ `smoothMinPoly`**, **Bridson `curlNoise2D`**, `minimumJerk`, `projectFlickTarget`, `rubberBand` |
-| [PopoverNotchCard.js](components/PopoverNotchCard.js) | `verified` | **`9/10` ⭐** | Single-element concave U-lobe popover SVG + delayed content fade (`p: 0.54 → 0.92`) + stacking escape |
-| [TopoGlyphField.js](components/TopoGlyphField.js) | `verified` | **`9/10` ⭐** | 3-octave FBM topographic ASCII/brand-letter field, 5-tier ramp, `13.5 Hz` random churn, cursor wake & exclusion zones |
-| [PopUpBookFold.js](components/PopUpBookFold.js) | `untested` *(live v4)* | pending | Rigid-origami floor apex (`r = S/cos(θ/2)`), `pageAnglesHalfFan`, `OrthographicCamera` 32° iso card projection, `96.5%` settlement gate & **GLSL `PAPER_FRAGMENT_SHADER`** (`uReveal` ink→wash + hatching) |
+| [wasmBridge.js](components/wasmBridge.js) | `core` | verified | Loads compiled `9.8 KB` `rust/vim-physics/pkg/vim_physics.wasm` with exact 4-decimal JS fallback |
+| [PopoverNotchCard.js](components/PopoverNotchCard.js) | `verified` | **`9/10` ⭐** | Single-element concave U-lobe popover SVG + delayed content fade + stacking escape |
+| [TopoGlyphField.js](components/TopoGlyphField.js) | `verified` | **`9/10` ⭐** | 3-octave FBM topographic ASCII/glyph field, 5-tier ramp, `13.5 Hz` random churn, cursor wake & exclusion zones |
+| [HoloPackTear.js](components/HoloPackTear.js) | `verified` | **`8/10` ⭐** | Progressive left-to-right curling foil strip, rainbow ribbon sheet, confetti burst & cursor-angle foil glare |
+| [PopUpBookFold.js](components/PopUpBookFold.js) | `untested` | pending | Rigid-origami floor apex (`r = S/cos(θ/2)`), `pageAnglesHalfFan`, `OrthographicCamera` 32° iso card projection & GLSL paper reveal shader |
 | [CurvedFoldCard.js](components/CurvedFoldCard.js) | `untested` | pending | Three.js subdivided curved fold mesh, analytic normals, GGX glare, Schlick Fresnel & lift shadow |
 | [LiquidNotchSDF.js](components/LiquidNotchSDF.js) | `untested` | pending | Infinite-resolution GLSL `smin` gooey notch, morphing pill & optical penumbra |
 | [MaterialParticles.js](components/MaterialParticles.js) | `untested` | pending | Ground-plane isometric particles, sorted-axis morph, velocity fling & Canvas2D fallback |
 | [OdometerDigit.js](components/OdometerDigit.js) | `untested` | pending | Single-step vertical digit roll with edge fade mask (keeps `$`, `,`, `.` static) |
+| [CylinderPortalCarousel.js](components/CylinderPortalCarousel.js) | `untested` | pending | 3D double-sided cylindrical ring carousel with aspect-independent (`uScreenAspect`) hyperbolic lens & RGB dispersion |
+| [DiagonalCrateStack.js](components/DiagonalCrateStack.js) | `untested` | pending | Diagonal 3D crate/record stack with Gaussian pop-forward lift, modular wrap & synced dual reel-hub spin |
 
 ---
 
@@ -233,7 +237,7 @@ python tools/engine_registry.py --match "liquid gooey dynamic island pill"
 python tools/stack_selector.py --target ios --motion "liquid gooey card flip"
 python tools/asset_planner.py --motion "referral bonus photo card flip with coins"
 
-# Run full regression suite (16 checks: Python + 8 JS engines + SVGs + links + skill sync)
+# Run full regression suite (28 checks: Python + 12 JS engines + WASM + bridges + SVGs + links + skill sync)
 python tools/self_check.py
 
 # ZeroFrame motion-only sanity test (verifies motion detection on pure noise frames)
@@ -244,35 +248,25 @@ python tools/evolve.py --curate
 python tools/evolve.py --motion "Name" --feel 9 --source "6s 60fps" --physics "235/25" --tags "polish" --note "What worked & fixed" --sync
 ```
 
-**Verified Results:**
-- **Real video (`1080×1080` `60fps` Calendar Popover):** **`7/10` → `9/10 ⭐`** (`PopoverNotchCard.js` extracted & promoted).
+**Verified Pipeline Checks:**
 - **Looping clip (`--auto-phase`):** isolated `[0.2167s, 0.8000s]` → **`k=242.42, c=25.91, t0=0.3008s, R²=0.99999`**.
 - **ZeroFrame motion-only test:** recovered exact shift **`[2, 1]`** (`mask_iou = 0.8926`, `passed: true`).
 - **Inverse graphics proof (`inverse_shader_demo.py`):** **`pixel_rmse 0.08065 → 0.00000`** in 20 evals.
+- **Rust / WASM core (`rust/vim-physics/`):** compiled `vim_physics.wasm` (**`9.8 KB`**), `6/6` native tests + live Node.js WebAssembly runtime verified with 4-decimal JS parity (`components/wasmBridge.js`).
 
 ### 2. Rust / WebAssembly Physics Crate (`rust/vim-physics/`)
 
 ```bash
 cd rust/vim-physics
 cargo test                                         # native unit tests
-wasm-pack build --target web -- --features wasm    # browser ESM module
+cargo build --release --target wasm32-unknown-unknown
 ```
-
-*(Note: Rust crate was authored cleanly with zero required dependencies and optional `wasm-bindgen`, awaiting local verification on a machine with `cargo` installed.)*
 
 ---
 
-## 🎯 Experiments
+## 🔒 Experiments
 
-| Experiment | Source | Fitted / Measured Physics | Key Breakthrough | Feel |
-|---|---|---|---|---|
-| **Calendar Popover** | 6s @ 60fps (`1080×1080`) | `235/25` ($\zeta=0.815$), ~2px overshoot, jerk `-2.782` | Concave U-lobe notch (`83/53px`), 12 rings on top, delayed fade `p:0.54→0.92`, `Inter` polish | **`9/10` ⭐** |
-| **VELUM 2026 Weather Card** | 10.3s @ 57fps (`1542×1266`) | `43×54` grid (`20px` FFT), `~28fps` stepped, `halflife 0.08s` cursor spring | 3f heat traced cursor + exclusion zones, **`V E L U M` shoreline ramp**, fast random inner churn (`13.5 Hz`) | **`9/10` ⭐** |
-| **Interactive folding rooms** *(Inspora #1 + `Dksie09/unfold` study)* | 9.42s @ 60fps (`1772×1554`, `41` dupes caught) | `633–733ms` turns, `halflife 0.145s`, `32°` ortho pitch | Exact `floorApex` origami match, **Engine #8 `PopUpBookFold.js`**, GLSL `uReveal` ink→wash shader, `2×` HiDPI startup fix | awaiting score |
-| **Calendar Roll** | 5s @ 60fps | `~0.7s` roll → `0.4s` odometer | Strict phase separation, cylinder lip growth, camera zoom separated | pending |
-| **Referral Bonus Split** | 5s @ 60fps | `55/13` ($\zeta=0.876$), flip `1.0–1.2s`, fan `1.5–1.7s` | Single `p`, fresh photo bills, medallion crossfade, fold + glare + dynamic shadow | pending |
-| **Energy Cards v1 → v2** | 16.8s @ 60fps | GSAP `16.8s`, Three.js `2,600` pts/card, `k=0.042 d=0.845`, `R=0.34W` | Bladeless turbines, truckless depot, 3-stop day→dusk→night, value-change burst | pending |
-| **Tilt Rotor Grass** | — | pending measurement | Tracked in handoff; awaiting frame extraction & post-mortem | pending |
+> **Private.** Individual replication experiments, reference clips, and internal feel-test builds are intentionally kept private and omitted from this public README. Only the reusable perception tools, math engines, open-source bridges, and self-check suite are documented here.
 
 ---
 
